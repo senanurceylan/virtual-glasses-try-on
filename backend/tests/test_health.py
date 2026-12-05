@@ -16,7 +16,7 @@ def test_db_health_uses_test_database(client):
     body = r.json()
     assert body["status"] == "ok"
     assert body["database"].endswith("_test")
-    assert body["migration"] == "0001_initial"
+    assert body["migration"] == "0002_users_and_admin"
 
 
 def test_db_health_returns_503_when_db_unreachable(client):
@@ -35,4 +35,8 @@ def test_swagger_and_openapi(client):
     assert {
         "/health", "/health/db", "/api/glasses", "/api/catalog", "/api/glasses/{slug}",
         "/api/glasses/{slug}/rating", "/api/glasses/{slug}/reviews", "/api/recommendation-rules",
+        "/api/auth/register", "/api/auth/login", "/api/auth/logout", "/api/auth/me", "/api/me/profile",
+        "/api/me/favorites", "/api/me/favorites/{slug}", "/api/reviews/{review_id}", "/api/glasses/{slug}/reviews/mine",
+        "/api/admin/stats", "/api/admin/glasses", "/api/admin/glasses/{slug}", "/api/admin/users",
+        "/api/admin/users/{user_id}", "/api/admin/reviews", "/api/admin/assets",
     } <= set(paths)

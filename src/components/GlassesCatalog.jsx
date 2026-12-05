@@ -13,8 +13,9 @@ export function catalogItems(recommendations, selectedId, catalog = GLASSES) {
  *
  * catalog : backend'den gelen katalog (yoksa yerel GLASSES)
  * ratings : { slug: { average, count } } — backend çevrim dışıyken boş; o zaman puan satırı gösterilmez.
+ * favorites : giriş yapmış kullanıcının favori slug kümesi (Set); misafirde verilmez.
  */
-export function GlassesCatalog({ recommendations, selectedId, onSelect, catalog = GLASSES, ratings = {} }) {
+export function GlassesCatalog({ recommendations, selectedId, onSelect, catalog = GLASSES, ratings = {}, favorites }) {
   const items = catalogItems(recommendations, selectedId, catalog);
   return (
     <section className="catalog" aria-labelledby="catalog-title">
@@ -38,6 +39,11 @@ export function GlassesCatalog({ recommendations, selectedId, onSelect, catalog 
               title={g.description}
             >
               {g.recommendedRank && <span className="badge-rec">★ Öneri {g.recommendedRank}</span>}
+              {favorites?.has(g.id) && (
+                <span className="badge-fav" title="Favorilerinizde">
+                  ♥<span className="visually-hidden"> Favori</span>
+                </span>
+              )}
               <span className="glasses-card-img">
                 <img src={g.src} alt="" />
               </span>

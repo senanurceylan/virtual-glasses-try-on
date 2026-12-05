@@ -72,18 +72,84 @@ def db(engine):
         conn.close()
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _fast_password_hashing():
+    """Testlerde scrypt maliyeti düşürülür (N=2^10). Doğrulama, özetin içindeki parametreyi kullandığı
+    için üretim değeri (2^17) ayrıca test_auth.py'de denetlenir."""
+    from app import passwords
+
+    original = passwords.SCRYPT_N
+    passwords.SCRYPT_N = 2**10
+    yield
+    passwords.SCRYPT_N = original
+
+
 @pytest.fixture
-def client(db):
+def make_client(db):
+    """Her çağrıda ayrı çerez kavanozuna sahip yeni bir istemci (ör. iki farklı kullanıcı)."""
     app.dependency_overrides[get_db] = lambda: db
-    with TestClient(app) as c:
-        yield c
+    clients = []
+
+    def factory() -> TestClient:
+        c = TestClient(app)
+        c.__enter__()
+        clients.append(c)
+        return c
+
+    yield factory
+    for c in clients:
+        c.__exit__(None, None, None)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(make_client):
+    return make_client()
+
+
+PASSWORD = "gizli-parola-123"
+
+
+def register(client, email="ayse@ornek.com", name="Ayşe", password=PASSWORD):
+    return client.post("/api/auth/register", json={"email": email, "password": password, "display_name": name})
+
+
+def create_user(db, email="ali@ornek.com", name="Ali", role="user", password=PASSWORD, active=True):
+    from app.models import User
+    from app.passwords import hash_password
+
+    u = User(email=email, display_name=name, password_hash=hash_password(password), role=role, is_active=active)
+    db.add(u)
+    db.flush()
+    return u
+
+
+def login(client, email, password=PASSWORD):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+@pytest.fixture
+def user_client(make_client):
+    """Kayıt olup giriş yapmış sıradan kullanıcı."""
+    c = make_client()
+    assert register(c).status_code == 201
+    return c
+
+
+@pytest.fixture
+def admin_client(make_client, db):
+    c = make_client()
+    create_user(db, email="admin@ornek.com", name="Yönetici", role="admin")
+    assert login(c, "admin@ornek.com").status_code == 200
+    return c
 
 
 @pytest.fixture(autouse=True)
 def _reset_rate_limiter():
-    from app.security import review_limiter
+    from app.security import auth_limiter, review_limiter
 
     review_limiter.reset()
+    auth_limiter.reset()
     yield
     review_limiter.reset()
+    auth_limiter.reset()

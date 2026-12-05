@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlgorithmPanel } from './components/AlgorithmPanel.jsx';
+import { AuthDialog } from './components/AuthDialog.jsx';
 import { BackendNotice } from './components/BackendNotice.jsx';
 import { BenchmarkPanel, benchmarkNotice } from './components/BenchmarkPanel.jsx';
 import { CameraStage } from './components/CameraStage.jsx';
@@ -14,10 +15,12 @@ import { StageHud } from './components/StageHud.jsx';
 import { StageToolbar } from './components/StageToolbar.jsx';
 import { StatusBar } from './components/StatusBar.jsx';
 import { LayersPanel, ModelInfo, trackingStatus } from './components/TrackingPanel.jsx';
+import { UserMenu } from './components/UserMenu.jsx';
 import { DEFAULT_ALGO } from './core/algorithmLayers.js';
 import { DEFAULT_FRAME_ID } from './core/frameStyles.js';
 import { DEFAULT_PARAMS } from './core/oneEuroFilter.js';
 import { PerfMonitor } from './core/perfMonitor.js';
+import { useAuth } from './hooks/useAuth.js';
 import { useBackend } from './hooks/useBackend.js';
 import { useBenchmark } from './hooks/useBenchmark.js';
 import { useCamera } from './hooks/useCamera.js';
@@ -26,8 +29,11 @@ import { useFaceShapeState } from './hooks/useFaceShapeState.js';
 import { useFaceTracking } from './hooks/useFaceTracking.js';
 import { useGlassesModel } from './hooks/useGlassesModel.js';
 import { useGlassesScene } from './hooks/useGlassesScene.js';
+import { useHashRoute } from './hooks/useHashRoute.js';
 import { useModeComparison } from './hooks/useModeComparison.js';
 import { useSnapshot } from './hooks/useSnapshot.js';
+import { AdminPage } from './pages/AdminPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
 import { DEFAULT_STYLE } from './render/landmarkOverlay.js';
 import { snapshotFileName } from './render/snapshot.js';
 
@@ -71,6 +77,25 @@ export default function App() {
   const backend = useBackend();
   const frameStyles = useMemo(() => backend.catalog.map((g) => g.style), [backend.catalog]);
   const [glassesId, setGlassesId] = useState(DEFAULT_FRAME_ID);
+
+  // Hesap ve sayfalar (Aşama 11). Misafir her şeyi dener; giriş yalnızca puan/yorum, favori ve admin için.
+  const auth = useAuth();
+  const { page, navigate } = useHashRoute();
+  const [authDialog, setAuthDialog] = useState({ open: false, mode: 'login' });
+  const openAuth = useCallback((mode = 'login') => setAuthDialog({ open: true, mode }), []);
+  const closeAuth = useCallback(() => setAuthDialog((d) => ({ ...d, open: false })), []);
+  // Oturum kapanınca (çıkış, süre dolması, pasife alınma) ya da yetkisiz sayfada deneme ekranına dön.
+  useEffect(() => {
+    if (auth.status === 'loading') return;
+    if ((page === 'profile' && !auth.user) || (page === 'admin' && !auth.isAdmin)) navigate('try');
+  }, [auth.status, auth.user, auth.isAdmin, page, navigate]);
+  const tryGlasses = useCallback(
+    (slug) => {
+      setGlassesId(slug);
+      navigate('try');
+    },
+    [navigate],
+  );
   const { model: glassesModel, glasses } = useGlassesModel(glassesId, backend.catalog);
   const { captureRef, capture } = useSnapshot();
   const running = camera.status === 'ready';
@@ -142,6 +167,7 @@ export default function App() {
             <span className="status-dot" />
             {status.text}
           </div>
+          <UserMenu auth={auth} page={page} onNavigate={navigate} onOpenAuth={openAuth} />
           {running || camera.status === 'starting' ? (
             <button className="btn btn--ghost" onClick={camera.stop}>
               ⏹ Kamerayı durdur
@@ -154,7 +180,19 @@ export default function App() {
         </div>
       </header>
 
-      <main className="layout">
+      {page === 'profile' && (
+        <main className="page">
+          <ProfilePage auth={auth} onTry={tryGlasses} onRatingsChanged={backend.reload} />
+        </main>
+      )}
+      {page === 'admin' && (
+        <main className="page">
+          <AdminPage auth={auth} onCatalogChanged={backend.reload} />
+        </main>
+      )}
+
+      {/* Deneme ekranı başka sayfadayken yalnızca gizlenir: kamera ve yüz takibi kesilmez. */}
+      <main className="layout" hidden={page !== 'try'}>
         <div className="layout-main">
           <CameraStage
             videoRef={camera.videoRef}
@@ -198,12 +236,18 @@ export default function App() {
             onSelect={setGlassesId}
             catalog={backend.catalog}
             ratings={backend.status === 'online' ? backend.ratings : {}}
+            favorites={auth.user ? auth.favorites : undefined}
           />
           <ReviewsPanel
             glasses={glassesModel}
             backendStatus={backend.status}
             rating={backend.ratings[glassesModel.id]}
             onRated={backend.setRating}
+            user={auth.user}
+            isFavorite={auth.favorites.has(glassesModel.id)}
+            onToggleFavorite={auth.toggleFavorite}
+            onRequireLogin={openAuth}
+            onAuthError={auth.handleAuthError}
           />
         </div>
 
@@ -249,6 +293,13 @@ export default function App() {
 
       <StatusBar perf={perf} cameraInfo={camera.info} running={running} />
       <SnapshotDialog snapshot={snapshot} onClose={closeSnapshot} />
+      <AuthDialog
+        open={authDialog.open}
+        initialMode={authDialog.mode}
+        onClose={closeAuth}
+        onLogin={auth.login}
+        onRegister={auth.register}
+      />
     </div>
   );
 }

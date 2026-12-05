@@ -1,4 +1,4 @@
-"""Basit güvenlik önlemleri: yorum gönderme hız sınırı ve güvenlik başlıkları.
+"""Basit güvenlik önlemleri: hız sınırları, CSRF için Origin denetimi ve güvenlik başlıkları.
 
 Hız sınırı yalnızca bellekte tutulur; IP adresi veri tabanına yazılmaz ve kalıcı saklanmaz.
 """
@@ -6,6 +6,7 @@ Hız sınırı yalnızca bellekte tutulur; IP adresi veri tabanına yazılmaz ve
 import time
 from collections import defaultdict, deque
 from threading import Lock
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 
@@ -36,12 +37,41 @@ class RateLimiter:
 
 
 review_limiter = RateLimiter(get_settings().review_rate_limit_per_minute)
+# Giriş/kayıt denemeleri: parola tahmin saldırılarını yavaşlatır.
+auth_limiter = RateLimiter(get_settings().auth_rate_limit_per_minute)
+
+
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
 
 
 def limit_review_posts(request: Request) -> None:
-    client = request.client.host if request.client else "unknown"
-    if not review_limiter.check(client):
+    if not review_limiter.check(_client(request)):
         raise HTTPException(status_code=429, detail="Çok fazla değerlendirme gönderildi; lütfen biraz sonra tekrar deneyin.")
+
+
+def limit_auth_attempts(request: Request) -> None:
+    if not auth_limiter.check(_client(request)):
+        raise HTTPException(status_code=429, detail="Çok fazla deneme yapıldı; lütfen bir dakika sonra tekrar deneyin.")
+
+
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def cross_origin_write(request: Request) -> bool:
+    """Durum değiştiren istek başka bir siteden mi geliyor? (CSRF için ikinci savunma hattı; ilki SameSite=Strict)
+
+    Tarayıcılar POST/PUT/PATCH/DELETE isteklerinde Origin başlığını gönderir. Başlık varsa ve Host ile
+    eşleşmiyorsa istek reddedilir. Origin göndermeyen istemciler (curl, testler) çerez taşımadıkça oturum açamaz.
+    """
+    if request.method not in UNSAFE_METHODS:
+        return False
+    origin = request.headers.get("origin")
+    if not origin:
+        return False
+    if origin == "null":
+        return True
+    return urlsplit(origin).netloc != request.headers.get("host", "")
 
 
 SECURITY_HEADERS = {

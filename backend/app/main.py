@@ -11,18 +11,19 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings
-from app.routers import glasses, health, recommendations
-from app.security import SECURITY_HEADERS
+from app.routers import account, admin, glasses, health, recommendations
+from app.security import SECURITY_HEADERS, cross_origin_write
 
 log = logging.getLogger("sanal_gozluk")
 
 app = FastAPI(
     title=get_settings().app_name,
-    version="0.2.0",
+    version="0.3.0",
     description=(
         "Sanal gözlük deneme sisteminin katalog, değerlendirme ve öneri kuralları backend'i. "
         "Kamera görüntüsü, yüz noktaları ya da yüz oranları bu API'ye gönderilmez ve saklanmaz. "
-        "Kullanıcı hesabı yoktur; değerlendirmeler anonimdir."
+        "Misafirler katalog ve öneri kurallarını okuyabilir; puan/yorum ve favoriler için hesap gerekir. "
+        "Oturum HttpOnly çerezle tutulur; admin uçları yalnızca admin rolüne açıktır."
     ),
 )
 
@@ -33,6 +34,8 @@ async def guard(request: Request, call_next):
     length = request.headers.get("content-length")
     if length is not None and (not length.isdigit() or int(length) > get_settings().max_body_bytes):
         return JSONResponse(status_code=413, content={"detail": "İstek gövdesi çok büyük"})
+    if cross_origin_write(request):
+        return JSONResponse(status_code=403, content={"detail": "Başka bir siteden gelen istek reddedildi"})
     response = await call_next(request)
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
@@ -51,3 +54,5 @@ async def database_error(request: Request, exc: SQLAlchemyError) -> JSONResponse
 app.include_router(health.router)
 app.include_router(glasses.router)
 app.include_router(recommendations.router)
+app.include_router(account.router)
+app.include_router(admin.router)

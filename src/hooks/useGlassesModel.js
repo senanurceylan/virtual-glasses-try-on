@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GLASSES, loadImage } from '../render/glassesCatalog.js';
 
-const cache = new Map(); // id → Promise<HTMLImageElement>
+const cache = new Map(); // "id|src" → Promise<HTMLImageElement> (admin görseli değiştirirse yeni anahtar)
 
 /**
  * Seçili gözlük modelinin görselini yükler. Model değişince yeni görsel yüklenene kadar
@@ -14,12 +14,13 @@ export function useGlassesModel(id, catalog = GLASSES) {
 
   useEffect(() => {
     let cancelled = false;
-    if (!cache.has(model.id)) cache.set(model.id, loadImage(model.src));
+    const key = `${model.id}|${model.src}`;
+    if (!cache.has(key)) cache.set(key, loadImage(model.src));
     cache
-      .get(model.id)
+      .get(key)
       .then((image) => !cancelled && setState({ glasses: { ...model, image }, error: null }))
       .catch((err) => {
-        cache.delete(model.id);
+        cache.delete(key);
         if (!cancelled) setState((s) => ({ ...s, error: err.message }));
       });
     return () => {

@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     review_rate_limit_per_minute: int = 10
     max_body_bytes: int = 8192
 
+    # Oturum (Aşama 11). Üretimde HTTPS arkasında SESSION_COOKIE_SECURE=true yapılmalı.
+    session_days: int = 7
+    session_cookie_name: str = "sg_session"
+    session_cookie_secure: bool = False
+    auth_rate_limit_per_minute: int = 10
+
+    # Admin katalog yönetiminde seçilebilecek 2D gözlük görselleri (frontend public/glasses klasörü).
+    glasses_assets_dir: Path = BACKEND_DIR.parent / "public" / "glasses"
+
 
 @lru_cache
 def get_settings() -> Settings:

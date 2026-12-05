@@ -144,8 +144,9 @@ describe('arayüz', () => {
     expect(html(h(BackendNotice, { status: 'loading' }))).toBe('');
   });
 
-  it('değerlendirme paneli: çevrim içiyken 1–5 yıldız ve isteğe bağlı yorum formu', () => {
-    const out = html(h(ReviewsPanel, { glasses: GLASSES[4], backendStatus: 'online', rating: { average: 4, count: 1 }, onRated: () => {} }));
+  it('değerlendirme paneli: giriş yapmış kullanıcıya 1–5 yıldız ve isteğe bağlı yorum formu', () => {
+    const user = { id: 1, display_name: 'Ayşe', role: 'user' };
+    const out = html(h(ReviewsPanel, { glasses: GLASSES[4], backendStatus: 'online', rating: { average: 4, count: 1 }, onRated: () => {}, user }));
     expect(out).toContain('Değerlendirmeler — Aviator');
     expect(out.match(/type="radio"/g)).toHaveLength(5);
     expect(out).toContain('<textarea');

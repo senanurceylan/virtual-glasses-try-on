@@ -6,7 +6,8 @@ Web kamerasından yüz ve yüz referans noktalarını gerçek zamanlı tespit ed
 modellerini yüze uygun konum, boyut ve açıda yerleştiren; yüz şekline göre tahmini
 gözlük önerileri sunan web uygulaması.
 
-**Teknolojiler:** React 19 + Vite 8 · MediaPipe Tasks Vision 1.1 (Face Landmarker) · Three.js r186 · Vitest 5
+**Teknolojiler:** React 19 + Vite 8 · MediaPipe Tasks Vision 1.1 (Face Landmarker) · Three.js r186 · Vitest 5 ·
+Backend: FastAPI + PostgreSQL 16 (SQLAlchemy 2, Alembic, pytest) — ayrıntılar [backend/README.md](backend/README.md)
 
 ## Özellikler
 
@@ -19,6 +20,10 @@ gözlük önerileri sunan web uygulaması.
 - **Algoritma Modu:** İşlem adımları kamera üzerinde canlı (noktalar, geometri, eksenler, filtre, ölçü çizgileri).
 - **Ölçüm:** Gerçek kamera performans protokolü; JSON/CSV dışa aktarma.
 - **Ekran görüntüsü:** Önizleme ve yerel indirme.
+- **Katalog ve değerlendirmeler (backend):** Gözlük kataloğu, öneri kuralları, puan ve yorumlar PostgreSQL'de.
+- **Hesaplar (Aşama 11):** Kayıt / giriş / çıkış, `user` ve `admin` rolleri, profil, favoriler; kendi
+  yorumunu düzenleme ve silme. Misafirler kamera, deneme, yüz analizi ve önerileri girişsiz kullanır.
+- **Admin paneli:** İstatistikler, gözlük ekleme / düzenleme / pasife alma, kullanıcıları pasife alma, yorum denetimi.
 
 **Belgeler:**
 - [Teknik rapor](docs/teknik-rapor.md)
@@ -71,8 +76,11 @@ kopyalanır. Kurulumdan sonra uygulama internet bağlantısı olmadan da çalı�
   aynı ayna dönüşümüyle tek bir PNG'de birleştirilir (`src/render/snapshot.js`).
 - Birleştirme, gözlük çizildikten hemen sonra aynı kare içinde yapılır. Böylece gözlük kameraya göre kaymaz ve
   WebGL tamponu temizlenmeden okunur.
-- Görüntü ya da kamera karesi **hiçbir sunucuya gönderilmez**. Uygulama kodunda ağ gönderme API'si
-  kullanılmaz (bir test bunu denetler). Yalnızca **İndir**'e basarsanız dosya bilgisayarınıza kaydedilir.
+- Görüntü ya da kamera karesi **hiçbir sunucuya gönderilmez**. Ağ isteği yalnızca `src/api/client.js`
+  üzerinden yapılır ve yalnızca katalog, puan/yorum, favori ve hesap verisi taşır; kamera karesi, yüz
+  noktaları ve yüz oranları bu istemciye hiç verilmez. Bir test, başka hiçbir dosyada `fetch`, XHR,
+  `sendBeacon` ya da WebSocket kullanılmadığını denetler. Yalnızca **İndir**'e basarsanız dosya
+  bilgisayarınıza kaydedilir.
 - Ekran görüntüsünde yüz noktaları ve geometri katmanları yer almaz; yalnızca kamera ve gözlük vardır.
 
 | Komut | Açıklama |
@@ -91,8 +99,11 @@ src/
   hooks/       React ile core arasındaki köprü (kamera, model, kare döngüsü)
   render/      Canvas / Three.js çizimleri
   components/  Arayüz bileşenleri
+  pages/       Profil ve admin paneli sayfaları (Aşama 11)
+  api/         Backend API istemcisi (tek ağ erişim noktası)
   styles/      CSS
 tests/         Vitest birim ve arayüz testleri (fixtures/: MediaPipe kanonik yüz ağı)
+backend/      FastAPI + PostgreSQL (app/, alembic/ migration'lar, tests/)
 docs/          Teknik rapor, ölçüm protokolü, demo planı, ham ölçümler (olcumler/)
 scripts/       Yardımcı scriptler (model indirme, WASM kopyalama, gözlük PNG üretimi)
 assets/        Gözlük görsellerinin SVG kaynakları (classic-black elle çizildi, diğerleri üretilir)
@@ -348,6 +359,32 @@ Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir
   farklılık gösterebilir; kapsamlı olarak denenmedi.
 - **Ekran:** Masaüstü ve tablet (≥ 768 px) için tasarlandı; telefon ekranında çalışır ama düzen sıkışıktır.
 
+## Hesaplar ve admin paneli (Aşama 11)
+
+Backend'i çalıştırma ve ilk admin hesabını oluşturma adımları [backend/README.md](backend/README.md)'de.
+
+- **Misafir:** Kamera, 2D/3D deneme, yüz şekli analizi, öneriler, ekran görüntüsü ve yorumları okuma.
+  Hesap gerekmez.
+- **Kullanıcı:** Başlıktaki **Giriş yap** → kayıt / giriş. Değerlendirmeler panelinde puan ve yorum yazma
+  (gözlük başına bir değerlendirme; sonradan **Düzenle** / **Sil**), **♡ Favorilere ekle**. Başlıktaki adınıza
+  tıklayınca profil sayfası (`#/profil`): hesap bilgisi, favoriler (**Dene** ile deneme ekranına döner),
+  değerlendirmeler.
+- **Admin:** Başlıkta **Admin paneli** (`#/admin`): genel bakış (kullanıcı, gözlük, yorum, ortalama puan),
+  katalog (gözlük ekle / düzenle / pasife al), kullanıcılar (arama, pasife alma), yorumlar (silme).
+- Sayfa değişince deneme ekranı yalnızca gizlenir; kamera ve yüz takibi kesilmez.
+
+**Güvenlik özeti:** Parolalar scrypt ile özetlenir (Python standart kütüphanesi, ek bağımlılık yok).
+Oturum, sunucu tarafında tutulan rastgele bir anahtardır. Bu anahtar tarayıcıda `HttpOnly` +
+`SameSite=Strict` çerezde durur, veri tabanında ise yalnızca SHA-256 özeti saklanır. Başka siteden gelen yazma
+istekleri Origin denetimiyle reddedilir; giriş denemeleri hız sınırına tabidir. Rol, arayüzde yalnızca görünüm
+içindir: her admin isteği sunucuda yeniden denetlenir. Kayıt formu her zaman `user` rolü verir; admin yalnızca
+sunucuda çalıştırılan komutla oluşturulur.
+
+**Katalog yönetimi ve 2D/3D varlıklar:** Yeni gözlüğün 2D görseli `public/glasses/` altındaki mevcut PNG'lerden
+seçilir (1200×460, göz noktaları sabit). 3D model aynı parametrelerden (cam, köprü, çerçeve) tarayıcıda üretilir.
+Yeni bir çerçeve için özel PNG gerekiyorsa önce `npm run glasses` ile üretilmelidir; panel dosya yüklemez.
+Gözlükler silinmez, pasife alınır: katalogdan ve önerilerden kalkar, yorum ve favorileri korunur.
+
 ## Aşamalar
 
 - [x] **Aşama 0:** Kurulum, kamera, performans ölçüm altyapısı
@@ -359,3 +396,6 @@ Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir
 - [x] **Aşama 6:** Profesyonel arayüz: yeni düzen, katalog, kamera durumları, ekran görüntüsü (tamamlandı)
 - [x] **Aşama 7:** Algoritma Modu: landmark bölgeleri, yerleştirme geometrisi, kafa pozu eksenleri, filtre ve yüz şekli görselleştirmesi (tamamlandı)
 - [ ] Aşama 8: Son doğrulama, performans ölçümü ve teknik rapor (ölçümler alındı, rapor hazır; onay bekleniyor)
+- [x] **Aşama 9:** Backend: FastAPI + PostgreSQL ile gözlük kataloğu ve öneri kuralları
+- [x] **Aşama 10:** PostgreSQL yönetimi ve frontend–backend entegrasyonu (puan/yorum, katalog API'den)
+- [x] **Aşama 11:** Kullanıcı ve admin sistemi: hesaplar, roller, favoriler, profil, admin paneli (tamamlandı)
