@@ -1,0 +1,275 @@
+[
+  {
+    "id": "classic-black",
+    "name": "Wayfarer",
+    "description": "Siyah asetat, üst kenarı belirgin klasik çerçeve",
+    "src": "/glasses/classic-black.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "classic-black",
+      "name": "Wayfarer",
+      "description": "Siyah asetat, üst kenarı belirgin klasik çerçeve",
+      "lens": {
+        "width": 5.2,
+        "height": 4,
+        "p": 2.8,
+        "topFlare": 0.07,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.32,
+        "depth": 0.45,
+        "material": "acetate",
+        "color": "#111113"
+      },
+      "traits": {
+        "angularity": 0.7,
+        "topWeight": 0.5,
+        "bottomWeight": 0
+      },
+      "handDrawnSvg": true
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "round-gold",
+    "name": "Yuvarlak",
+    "description": "İnce altın metal, tam yuvarlak camlar",
+    "src": "/glasses/round-gold.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "round-gold",
+      "name": "Yuvarlak",
+      "description": "İnce altın metal, tam yuvarlak camlar",
+      "lens": {
+        "width": 5,
+        "height": 4.8,
+        "p": 2,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.9,
+      "rim": {
+        "width": 0.12,
+        "depth": 0.16,
+        "material": "metal",
+        "color": "#c9a45c"
+      },
+      "traits": {
+        "angularity": 0,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "square-tortoise",
+    "name": "Kare",
+    "description": "Kalın kahverengi asetat, köşeli kare camlar",
+    "src": "/glasses/square-tortoise.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "square-tortoise",
+      "name": "Kare",
+      "description": "Kalın kahverengi asetat, köşeli kare camlar",
+      "lens": {
+        "width": 5,
+        "height": 4.5,
+        "p": 4.5,
+        "topFlare": 0.02,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.9,
+      "rim": {
+        "width": 0.34,
+        "depth": 0.45,
+        "material": "acetate",
+        "color": "#4a2b17"
+      },
+      "traits": {
+        "angularity": 1,
+        "topWeight": 0.15,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "rectangle-navy",
+    "name": "Dikdörtgen",
+    "description": "İnce lacivert asetat, yatay dar camlar",
+    "src": "/glasses/rectangle-navy.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "rectangle-navy",
+      "name": "Dikdörtgen",
+      "description": "İnce lacivert asetat, yatay dar camlar",
+      "lens": {
+        "width": 5.4,
+        "height": 3.3,
+        "p": 5,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.7,
+      "rim": {
+        "width": 0.24,
+        "depth": 0.38,
+        "material": "acetate",
+        "color": "#1d2a44"
+      },
+      "traits": {
+        "angularity": 0.95,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "aviator-silver",
+    "name": "Aviator",
+    "description": "Gümüş metal, aşağı doğru genişleyen damla camlar",
+    "src": "/glasses/aviator-silver.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "aviator-silver",
+      "name": "Aviator",
+      "description": "Gümüş metal, aşağı doğru genişleyen damla camlar",
+      "lens": {
+        "width": 5.2,
+        "height": 4.6,
+        "p": 2.6,
+        "topFlare": -0.02,
+        "bottomDrop": 0.1,
+        "teardrop": 0.18,
+        "catLift": 0
+      },
+      "bridge": 1.5,
+      "rim": {
+        "width": 0.11,
+        "depth": 0.15,
+        "material": "metal",
+        "color": "#b9bdc4"
+      },
+      "traits": {
+        "angularity": 0.2,
+        "topWeight": 0,
+        "bottomWeight": 1
+      },
+      "doubleBridge": true
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "cat-eye-burgundy",
+    "name": "Cat-eye",
+    "description": "Bordo asetat, dış üst köşesi kalkık çerçeve",
+    "src": "/glasses/cat-eye-burgundy.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "cat-eye-burgundy",
+      "name": "Cat-eye",
+      "description": "Bordo asetat, dış üst köşesi kalkık çerçeve",
+      "lens": {
+        "width": 5.4,
+        "height": 3.7,
+        "p": 2.8,
+        "topFlare": 0.12,
+        "bottomDrop": 0,
+        "catLift": 0.55
+      },
+      "bridge": 1.6,
+      "rim": {
+        "width": 0.3,
+        "depth": 0.42,
+        "material": "acetate",
+        "color": "#5c1a2b"
+      },
+      "traits": {
+        "angularity": 0.45,
+        "topWeight": 1,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  }
+]

@@ -5,3 +5,4 @@ public/models/*.task
 public/mediapipe
 .env
 .env.*
+!.env.example

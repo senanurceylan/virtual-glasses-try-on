@@ -1,0 +1,54 @@
+[
+  {
+    "key": "contrast",
+    "sort_order": 1,
+    "weight": 1.3,
+    "face_descriptor": "angularity",
+    "descriptor_formula": "clamp((132.2 - r.A) / 6)",
+    "frame_term_formula": "-f.angularity * (t.angularity - 0.5) * 2",
+    "description": "Karşıtlık: köşeli yüz → yuvarlak çerçeve, yuvarlak yüz → köşeli çerçeve",
+    "positive_face_reason": "yumuşak hatları köşeli çene çizgisini dengeler",
+    "positive_face_caution": "köşeli hatları zaten köşeli olan çene çizgisini sertleştirebilir",
+    "negative_face_reason": "köşeli hatları yumuşak/yuvarlak yüz hatlarına tanım katar",
+    "negative_face_caution": "yuvarlak hatları yüzün yuvarlaklığını artırabilir"
+  },
+  {
+    "key": "length",
+    "sort_order": 2,
+    "weight": 0.8,
+    "face_descriptor": "length",
+    "descriptor_formula": "clamp((r.L - 1.153) / 0.08)",
+    "frame_term_formula": "f.length * ((t.depth - 0.78) / 0.17)",
+    "description": "Uzunluk: uzun yüz → derin cam (yüzü kısa gösterir), kısa yüz → sığ, geniş cam",
+    "positive_face_reason": "derin camları uzun yüzü dikeyde kısaltıp dengeler",
+    "positive_face_caution": "sığ camları yüzü daha da uzun gösterebilir",
+    "negative_face_reason": "geniş ve sığ camları kısa yüzü daha uzun gösterir",
+    "negative_face_caution": "derin camları kısa yüzü daha da kısa gösterebilir"
+  },
+  {
+    "key": "balance",
+    "sort_order": 3,
+    "weight": 0.8,
+    "face_descriptor": "topHeavy",
+    "descriptor_formula": "clamp((r.F - r.J - 0.044) / 0.06)",
+    "frame_term_formula": "f.topHeavy * (t.bottomWeight - t.topWeight)",
+    "description": "Denge: alnı geniş yüz → altı ağır çerçeve; çenesi baskın yüz → üstü ağır çerçeve",
+    "positive_face_reason": "alt kısmı ağır yapısı geniş alın ile dar çeneyi dengeler",
+    "positive_face_caution": "üst kenar vurgusu geniş alnı daha belirgin yapabilir",
+    "negative_face_reason": "üst kenar vurgusu yüzün üst kısmını genişletip baskın çeneyi dengeler",
+    "negative_face_caution": "alt kısmı ağır yapısı baskın çeneye dikkat çekebilir"
+  },
+  {
+    "key": "cheek",
+    "sort_order": 4,
+    "weight": 0.6,
+    "face_descriptor": "cheek",
+    "descriptor_formula": "clamp((0.797 - (r.F + r.J) / 2) / 0.035)",
+    "frame_term_formula": "f.cheek * (0.7 * t.topWeight + 0.3 * (1 - t.angularity) - 0.35) * 2",
+    "description": "Elmacık: elmacık baskın yüz → üst kenarı vurgulu ve yumuşak hatlı çerçeve",
+    "positive_face_reason": "vurgulu üst kenarı ve yumuşak hatları dar alın ile çeneyi elmacıklarla dengeler",
+    "positive_face_caution": "elmacık kemiklerini daha da baskın gösterebilir",
+    "negative_face_reason": "vurgulu üst kenarı ve yumuşak hatları dar alın ile çeneyi elmacıklarla dengeler",
+    "negative_face_caution": "elmacık kemiklerini daha da baskın gösterebilir"
+  }
+]
