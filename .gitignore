@@ -6,3 +6,12 @@ public/mediapipe
 .env
 .env.*
 !.env.example
+
+# Aşama 12: ML ortamı, veri seti ve çıktılar Git dışında
+ml/.venv
+ml/out
+ml/data
+__pycache__
+*.npz
+*.joblib
+*.pkl

@@ -1,0 +1,7 @@
+# Aşama 12: yüz şekli veri seti araştırması (yalnızca ml/ betikleri; uygulama ve backend bunları kullanmaz)
+# mediapipe 1.1.1: frontend'deki @mediapipe/tasks-vision ile aynı sürüm. 1.3.0 macOS 15 gerektiriyor.
+mediapipe==1.1.1
+numpy==2.5.5
+pillow==13.0.0
+# Aşama 13 (model eğitimi, onay bekliyor) için; Aşama 12 betikleri kullanmaz
+scikit-learn==1.9.1
