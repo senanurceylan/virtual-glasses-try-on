@@ -104,7 +104,7 @@ src/
   styles/      CSS
 tests/         Vitest birim ve arayüz testleri (fixtures/: MediaPipe kanonik yüz ağı)
 backend/      FastAPI + PostgreSQL (app/, alembic/ migration'lar, tests/)
-ml/            Aşama 12: yüz şekli veri seti araştırması (Python; veri ve çıktılar Git dışında)
+ml/            Aşama 12–13: yüz şekli veri seti araştırması ve RF/SVM karşılaştırması (Python; veri ve modeller Git dışında)
 docs/          Teknik rapor, ölçüm protokolü, demo planı, ham ölçümler (olcumler/)
 scripts/       Yardımcı scriptler (model indirme, WASM kopyalama, gözlük PNG üretimi)
 assets/        Gözlük görsellerinin SVG kaynakları (classic-black elle çizildi, diğerleri üretilir)
@@ -401,3 +401,4 @@ Gözlükler silinmez, pasife alınır: katalogdan ve önerilerden kalkar, yorum 
 - [x] **Aşama 10:** PostgreSQL yönetimi ve frontend–backend entegrasyonu (puan/yorum, katalog API'den)
 - [x] **Aşama 11:** Kullanıcı ve admin sistemi: hesaplar, roller, favoriler, profil, admin paneli (tamamlandı)
 - [x] **Aşama 12:** Yüz şekli veri seti araştırması ve özellik çıkarımı ([ml/README.md](ml/README.md); tamamlandı)
+- [x] **Aşama 13:** Random Forest / SVM eğitimi ve geometrik algoritmayla karşılaştırma ([ml/results/RAPOR.md](ml/results/RAPOR.md); tamamlandı)

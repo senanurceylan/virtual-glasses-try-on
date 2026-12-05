@@ -3,5 +3,8 @@
 mediapipe==1.1.1
 numpy==2.5.5
 pillow==13.0.0
-# Aşama 13 (model eğitimi, onay bekliyor) için; Aşama 12 betikleri kullanmaz
+# Aşama 13: model eğitimi, istatistik ve grafikler
 scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2

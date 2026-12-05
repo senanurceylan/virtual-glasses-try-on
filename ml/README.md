@@ -180,3 +180,8 @@ ml/.venv/bin/python -I ml/audit.py                               # audit.json, d
 ```
 
 `ml/out/`, `ml/.venv/` ve veri seti `.gitignore` kapsamındadır.
+
+## Aşama 13: model eğitimi ve karşılaştırma
+
+Sonuçlar, grafikler ve yeniden üretme komutları [results/RAPOR.md](results/RAPOR.md) dosyasında.
+Betikler: [train.py](train.py) (temizlik, gruplu iç içe CV, RF/SVM, test) ve [plot_results.py](plot_results.py).

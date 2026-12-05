@@ -221,3 +221,45 @@ def sample_pixels(image: np.ndarray, face: np.ndarray, indices: list[int]) -> np
 
 def forehead_coverage(image: np.ndarray, face: np.ndarray) -> float | None:
     return skin_coverage(sample_pixels(image, face, FOREHEAD_POINTS), sample_pixels(image, face, CHEEK_POINTS))
+
+
+# ---------------------------------------------------------------- Aşama 13: yüz kenar çizgisi genişlik profili
+
+# MediaPipe FACE_OVAL halkası (36 nokta): 10 (alın üstü) → bir yan → 152 (çene ucu) → diğer yan → 10
+FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
+             152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+PROFILE_LEVELS = tuple(round(0.05 + 0.1 * i, 2) for i in range(10))  # 0.05 … 0.95
+
+
+def _side_x(poly: np.ndarray, y: float, cx: float) -> float:
+    """Kenar çizgisinin (bir yanı) y yüksekliğini kestiği x; birden fazla kesişimde merkezden en uzağı."""
+    best = None
+    for (x0, y0), (x1, y1) in zip(poly[:-1], poly[1:]):
+        if (y0 - y) * (y1 - y) <= 0 and y0 != y1:
+            x = x0 + (y - y0) / (y1 - y0) * (x1 - x0)
+            if best is None or abs(x - cx) > abs(best - cx):
+                best = x
+    return float("nan") if best is None else best
+
+
+def width_profile(face: np.ndarray, width: float, height: float, levels=PROFILE_LEVELS) -> dict:
+    """Yüz kenar çizgisinin, alın üstü (10) ile çene ucu (152) arasındaki seviyelerdeki genişliği.
+
+    Noktalar piksel uzayında göz hattı yatay olacak şekilde döndürülür (roll etkisi kalkar); genişlikler
+    2D elmacık genişliğine (234↔454) bölünür. Seviye t: 0 = alın üstü, 1 = çene ucu.
+    """
+    xy = face[:, :2] * np.array([width, height])
+    eye_l, eye_r = xy[[33, 133]].mean(0), xy[[263, 362]].mean(0)
+    a = math.atan2(eye_r[1] - eye_l[1], eye_r[0] - eye_l[0])
+    c, s = math.cos(-a), math.sin(-a)
+    xy = (xy - xy[FACE_OVAL].mean(0)) @ np.array([[c, s], [-s, c]])
+    cheek = float(np.linalg.norm(xy[234] - xy[454]))
+    side1 = xy[FACE_OVAL[:19]]
+    side2 = xy[FACE_OVAL[18:] + [10]]
+    top, bottom = xy[10, 1], xy[152, 1]
+    cx = float(xy[[10, 152], 0].mean())
+    out = {}
+    for t in levels:
+        y = top + t * (bottom - top)
+        out[f"w{int(round(t * 100)):02d}"] = abs(_side_x(side1, y, cx) - _side_x(side2, y, cx)) / cheek
+    return out
