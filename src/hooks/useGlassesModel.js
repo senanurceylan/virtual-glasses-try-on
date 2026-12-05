@@ -6,9 +6,10 @@ const cache = new Map(); // id → Promise<HTMLImageElement>
 /**
  * Seçili gözlük modelinin görselini yükler. Model değişince yeni görsel yüklenene kadar
  * önceki gözlük gösterilmeye devam eder (geçişte boş kare olmaz). İlk yüklemede `glasses` null'dır.
+ * catalog: backend'den gelen katalog; yoksa yerel GLASSES.
  */
-export function useGlassesModel(id) {
-  const model = GLASSES.find((g) => g.id === id) ?? GLASSES[0];
+export function useGlassesModel(id, catalog = GLASSES) {
+  const model = catalog.find((g) => g.id === id) ?? catalog[0];
   const [state, setState] = useState({ glasses: null, error: null });
 
   useEffect(() => {

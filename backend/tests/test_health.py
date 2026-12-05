@@ -32,4 +32,7 @@ def test_db_health_returns_503_when_db_unreachable(client):
 def test_swagger_and_openapi(client):
     assert client.get("/docs").status_code == 200
     paths = client.get("/openapi.json").json()["paths"]
-    assert {"/health", "/health/db", "/api/glasses", "/api/glasses/{slug}"} <= set(paths)
+    assert {
+        "/health", "/health/db", "/api/glasses", "/api/catalog", "/api/glasses/{slug}",
+        "/api/glasses/{slug}/rating", "/api/glasses/{slug}/reviews", "/api/recommendation-rules",
+    } <= set(paths)

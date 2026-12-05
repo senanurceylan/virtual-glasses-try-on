@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { AlgorithmPanel } from './components/AlgorithmPanel.jsx';
+import { BackendNotice } from './components/BackendNotice.jsx';
 import { BenchmarkPanel, benchmarkNotice } from './components/BenchmarkPanel.jsx';
 import { CameraStage } from './components/CameraStage.jsx';
 import { Collapsible } from './components/Collapsible.jsx';
 import { FaceShapePanel } from './components/FaceShapePanel.jsx';
 import { GlassesCatalog } from './components/GlassesCatalog.jsx';
 import { PlacementPanel } from './components/PlacementPanel.jsx';
+import { ReviewsPanel } from './components/ReviewsPanel.jsx';
 import { SnapshotDialog } from './components/SnapshotDialog.jsx';
 import { StabilityPanel } from './components/StabilityPanel.jsx';
 import { StageHud } from './components/StageHud.jsx';
@@ -16,6 +18,7 @@ import { DEFAULT_ALGO } from './core/algorithmLayers.js';
 import { DEFAULT_FRAME_ID } from './core/frameStyles.js';
 import { DEFAULT_PARAMS } from './core/oneEuroFilter.js';
 import { PerfMonitor } from './core/perfMonitor.js';
+import { useBackend } from './hooks/useBackend.js';
 import { useBenchmark } from './hooks/useBenchmark.js';
 import { useCamera } from './hooks/useCamera.js';
 import { useFaceLandmarker } from './hooks/useFaceLandmarker.js';
@@ -64,8 +67,11 @@ export default function App() {
   });
   const [algo, setAlgo] = useState(DEFAULT_ALGO);
   const scene3D = useGlassesScene(threeCanvasRef, view.mode === '3d');
+  // Katalog, puanlar ve öneri kuralları backend'den bir kez yüklenir; kapalıysa yerel veriyle devam edilir.
+  const backend = useBackend();
+  const frameStyles = useMemo(() => backend.catalog.map((g) => g.style), [backend.catalog]);
   const [glassesId, setGlassesId] = useState(DEFAULT_FRAME_ID);
-  const { model: glassesModel, glasses } = useGlassesModel(glassesId);
+  const { model: glassesModel, glasses } = useGlassesModel(glassesId, backend.catalog);
   const { captureRef, capture } = useSnapshot();
   const running = camera.status === 'ready';
   const mode = view.mode === '3d' && scene3D.status !== 'error' ? '3d' : '2d';
@@ -99,7 +105,7 @@ export default function App() {
     captureRef,
     benchmarkRef: bench.recorderRef,
   });
-  const faceShape = useFaceShapeState(faceShapeRef);
+  const faceShape = useFaceShapeState(faceShapeRef, { styles: frameStyles, rules: backend.rules });
   const comparison = useModeComparison(perf, running, algo.enabled);
 
   // Ekran görüntüsü: bir sonraki karede katmanlar birleştirilir, önizleme açılır.
@@ -185,7 +191,20 @@ export default function App() {
             </p>
           )}
 
-          <GlassesCatalog recommendations={faceShape.recommendations} selectedId={glassesId} onSelect={setGlassesId} />
+          <BackendNotice status={backend.status} onRetry={backend.reload} />
+          <GlassesCatalog
+            recommendations={faceShape.recommendations}
+            selectedId={glassesId}
+            onSelect={setGlassesId}
+            catalog={backend.catalog}
+            ratings={backend.status === 'online' ? backend.ratings : {}}
+          />
+          <ReviewsPanel
+            glasses={glassesModel}
+            backendStatus={backend.status}
+            rating={backend.ratings[glassesModel.id]}
+            onRated={backend.setRating}
+          />
         </div>
 
         <aside className="layout-side">
@@ -201,7 +220,7 @@ export default function App() {
             stabilityRef={stabilityRef}
             faceShapeRef={faceShapeRef}
           />
-          <FaceShapePanel view={faceShape} selectedId={glassesId} onSelect={setGlassesId} />
+          <FaceShapePanel view={faceShape} selectedId={glassesId} onSelect={setGlassesId} catalog={backend.catalog} />
 
           <section className="card card--tech" aria-labelledby="tech-title">
             <h2 id="tech-title">Teknik ayrıntılar</h2>

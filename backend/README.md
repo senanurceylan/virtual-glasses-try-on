@@ -31,7 +31,17 @@ cp .env.example .env          # şifreyi doldurun
 | GET | `/health` | Uygulama ayakta mı |
 | GET | `/health/db` | Veri tabanı bağlantısı + uygulanmış migration (hata → 503) |
 | GET | `/api/glasses` | Gözlük listesi (özet + puan ortalaması) |
-| GET | `/api/glasses/{slug}` | Gözlük detayı (tüm model parametreleri), yoksa 404 |
+| GET | `/api/catalog` | Tam katalog: 2D/3D çizim parametreleri + puan (frontend tek istekte kullanır) |
+| GET | `/api/glasses/{slug}` | Gözlük detayı, yoksa 404 |
+| GET | `/api/glasses/{slug}/rating` | Ortalama puan ve değerlendirme sayısı |
+| GET | `/api/glasses/{slug}/reviews?limit=&offset=` | Yorumlar (en yeni önce) + puan özeti |
+| POST | `/api/glasses/{slug}/reviews` | Puan (1–5) ve isteğe bağlı yorum (≤1000 karakter) ekler |
+| GET | `/api/recommendation-rules` | Öneri kuralları (PostgreSQL'den) |
+
+Güvenlik: istek şemaları bilinmeyen alanları reddeder, yorum gönderimi IP başına dakikada 10 ile sınırlıdır
+(yalnızca bellekte; IP saklanmaz), 8 KB üzeri gövdeler reddedilir, veri tabanı hataları ayrıntı sızdırmadan 503 döner.
+
+Frontend geliştirme sunucusu `/api` isteklerini Vite proxy ile `127.0.0.1:8000`'e yönlendirir (CORS gerekmez).
 
 ## Testler
 ```bash

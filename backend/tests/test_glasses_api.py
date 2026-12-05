@@ -50,3 +50,11 @@ def test_rating_summary(client, db):
     listed = {x["slug"]: x for x in client.get("/api/glasses").json()}
     assert listed["round-gold"]["rating"] == {"average": 4.5, "count": 2}
     assert listed["classic-black"]["rating"]["count"] == 0
+
+
+def test_catalog_has_full_render_parameters(client):
+    data = client.get("/api/catalog").json()
+    assert [g["slug"] for g in data] == EXPECTED_ORDER
+    for g in data:
+        assert {"lens", "bridge", "rim", "traits", "anchors", "modes", "rating"} <= set(g)
+        assert g["modes"] == ["2d", "3d"]

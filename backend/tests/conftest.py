@@ -78,3 +78,12 @@ def client(db):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    from app.security import review_limiter
+
+    review_limiter.reset()
+    yield
+    review_limiter.reset()

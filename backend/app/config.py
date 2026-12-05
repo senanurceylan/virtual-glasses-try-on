@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     database_url: str
     test_database_url: str | None = None
     app_name: str = "Sanal Gözlük API"
+    review_rate_limit_per_minute: int = 10
+    max_body_bytes: int = 8192
 
 
 @lru_cache

@@ -21,7 +21,7 @@ const GUIDE = [
  *
  * @param view  useFaceShapeState() çıktısı: { state, shown, stale, recommendations }
  */
-export function FaceShapePanel({ view, selectedId, onSelect }) {
+export function FaceShapePanel({ view, selectedId, onSelect, catalog = GLASSES }) {
   const { state, shown, stale, recommendations } = view;
 
   return (
@@ -43,7 +43,14 @@ export function FaceShapePanel({ view, selectedId, onSelect }) {
           <h3 className="subhead">Size önerilen çerçeveler</h3>
           <div className="rec-list">
             {recommendations.map((r, i) => (
-              <RecommendationCard key={r.id} rank={i + 1} rec={r} active={r.id === selectedId} onTry={() => onSelect(r.id)} />
+              <RecommendationCard
+                key={r.id}
+                rank={i + 1}
+                rec={r}
+                catalog={catalog}
+                active={r.id === selectedId}
+                onTry={() => onSelect(r.id)}
+              />
             ))}
           </div>
           <p className="muted small">
@@ -162,11 +169,11 @@ function RatioTable({ result }) {
   );
 }
 
-function RecommendationCard({ rank, rec, active, onTry }) {
-  const glasses = GLASSES.find((g) => g.id === rec.id);
+function RecommendationCard({ rank, rec, catalog, active, onTry }) {
+  const glasses = catalog.find((g) => g.id === rec.id) ?? GLASSES.find((g) => g.id === rec.id);
   return (
     <article className={`rec-card ${active ? 'is-active' : ''}`}>
-      <img src={glasses.src} alt="" className="rec-thumb" />
+      {glasses && <img src={glasses.src} alt="" className="rec-thumb" />}
       <div className="rec-body">
         <div className="rec-head">
           <strong>

@@ -72,10 +72,42 @@ const RULES = [
   },
 ];
 
+/** Yerleşik kurallar (backend'e ulaşılamazsa kullanılır). */
+export const DEFAULT_RULES = RULES;
+
+const DESCRIPTOR_KEYS = ['length', 'angularity', 'topHeavy', 'cheek'];
+
+/**
+ * Veri tabanından gelen kuralları (/api/recommendation-rules) uygulanabilir kurallara çevirir.
+ * Ağırlık ve açıklama metinleri veri tabanından gelir. Katkı formülü güvenlik için koddaki
+ * karşılığından alınır (sunucudan gelen formül metni çalıştırılmaz); bu yüzden yalnızca
+ * bilinen anahtarlar (contrast, length, balance, cheek) kabul edilir.
+ * Geçerli kural yoksa yerleşik kurallar döner.
+ */
+export function rulesFromApi(apiRules) {
+  const builtIn = new Map(RULES.map((r) => [r.key, r]));
+  const rules = [];
+  for (const r of Array.isArray(apiRules) ? apiRules : []) {
+    const base = builtIn.get(r?.key);
+    if (!base || typeof r.weight !== 'number' || !Number.isFinite(r.weight)) continue;
+    const texts = [r.positive_face_reason, r.positive_face_caution, r.negative_face_reason, r.negative_face_caution];
+    if (!texts.every((t) => typeof t === 'string' && t.length)) continue;
+    const descriptor = DESCRIPTOR_KEYS.includes(r.face_descriptor) ? r.face_descriptor : null;
+    rules.push({
+      key: r.key,
+      weight: r.weight,
+      term: base.term,
+      why: (f) => (descriptor && !(f[descriptor] > 0) ? [texts[2], texts[3]] : [texts[0], texts[1]]),
+      source: 'database',
+    });
+  }
+  return rules.length ? rules : RULES;
+}
+
 /** Bir çerçevenin puanı ve kural katkıları. */
-export function scoreFrame(descriptors, style) {
+export function scoreFrame(descriptors, style, rules = RULES) {
   const traits = { ...style.traits, depth: lensDepth(style) };
-  const contributions = RULES.map((rule) => {
+  const contributions = rules.map((rule) => {
     const value = rule.weight * rule.term(descriptors, traits);
     const [pro, con] = rule.why(descriptors);
     return { key: rule.key, value, text: value >= 0 ? pro : con };
@@ -88,11 +120,11 @@ export function scoreFrame(descriptors, style) {
  * Yüz oranlarına göre çerçeveleri puanlar ve sıralar.
  * @returns {{ id, name, score, reasons: string[], cautions: string[] }[]} yüksekten düşüğe
  */
-export function recommendFrames(ratios, styles, limit = 3) {
+export function recommendFrames(ratios, styles, limit = 3, rules = RULES) {
   const descriptors = faceDescriptors(ratios);
   return styles
     .map((style) => {
-      const { score, contributions } = scoreFrame(descriptors, style);
+      const { score, contributions } = scoreFrame(descriptors, style, rules);
       const significant = contributions.filter((c) => Math.abs(c.value) >= 0.2).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
       const reasons = significant.filter((c) => c.value > 0).map((c) => `${style.name} çerçevenin ${c.text}.`);
       const cautions = significant.filter((c) => c.value < 0).map((c) => `${style.name} çerçevenin ${c.text}.`);
