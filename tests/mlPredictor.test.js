@@ -125,3 +125,22 @@ describe('MlPredictor', () => {
     expect(p.inFlight).toBeNull();
   });
 });
+
+describe('Gizlilik: SVM isteğinin gövdesi', () => {
+  it('yalnızca 21 özellik ve model sürümü gönderilir; görüntü ya da yüz noktası yoktur', async () => {
+    const { api } = await import('../src/api/client.js');
+    const calls = [];
+    const fetchImpl = async (url, init) => {
+      calls.push({ url, init });
+      return { ok: true, status: 200, json: async () => reply('oval') };
+    };
+    await api.mlPredict(feats(), 'v1', { fetchImpl });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('/api/ml/face-shape/predict');
+    const body = JSON.parse(calls[0].init.body);
+    expect(Object.keys(body).sort()).toEqual(['features', 'model_version']);
+    expect(Object.keys(body.features).sort()).toEqual([...ML_FEATURES].sort());
+    expect(Object.values(body.features).every((v) => typeof v === 'number')).toBe(true);
+    expect(calls[0].init.body.length).toBeLessThan(1000); // görüntü/nokta dizisi taşımaz
+  });
+});

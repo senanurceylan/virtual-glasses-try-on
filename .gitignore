@@ -15,3 +15,6 @@ __pycache__
 *.npz
 *.joblib
 *.pkl
+
+# baslat.sh çalışma dosyaları (pid, günlük)
+.run/

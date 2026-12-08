@@ -1907,6 +1907,21 @@ a.btn {
   overflow-wrap: anywhere;
 }
 
+/* Tablonun altındaki açıklama tabloya yapışmasın. */
+.table-wrap + p {
+  margin-top: 10px;
+}
+
+/* Dar ekranda tablo sıkışıp e-postaları harf harf bölmesin; kapsayıcı yatay kaydırılır. */
+@media (max-width: 720px) {
+  .admin-table {
+    min-width: 680px;
+  }
+  .tabs button {
+    padding: 6px 10px;
+  }
+}
+
 .admin-form-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2077,6 +2092,11 @@ a.btn {
 .ml-table td.ml-desc {
   white-space: normal;
   min-width: 180px;
+  text-align: left;
+}
+
+.ml-table td.mono {
+  text-align: left;
 }
 
 .ml-table tr.is-selected td {
@@ -2117,6 +2137,15 @@ a.btn {
   padding-left: 18px;
   margin: 8px 0 0;
   color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SVM adımı: uzun metin değerleri düz yazıyla ve sola hizalı kaydırılsın. */
+.kv--text dd {
+  font-family: inherit;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .ml-steps li {

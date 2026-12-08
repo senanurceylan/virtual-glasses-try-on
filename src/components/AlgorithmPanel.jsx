@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALGO_LAYERS, CRITICAL_POINTS, LAYER_PRESETS, describeTransform, landmarkRegions, REGION_INFO, regionCounts } from '../core/algorithmLayers.js';
 import { FACE_CONTOURS } from '../core/faceLandmarker.js';
-import { CANONICAL, FEATURES } from '../core/faceShape.js';
+import { CANONICAL, FEATURES, SHAPES } from '../core/faceShape.js';
 import { MODEL_IPD_CM } from '../core/headPose.js';
 import { AXIS_COLORS, SHAPE_LINES } from '../render/algorithmOverlay.js';
 import { Collapsible } from './Collapsible.jsx';
@@ -469,12 +469,12 @@ function MlStep({ ml, win, method, fps }) {
   const c = ml.counts;
   return (
     <div className="panel-body">
-      <dl className="kv">
+      <dl className="kv kv--text">
         <Row k="Durum" v={ML_STATUS_TR[ml.status] ?? ml.status} />
         <Row k="Model" v={ml.info?.version ?? '–'} />
         <Row k="Özellik penceresi" v={win ? `${win.size} / en az ${win.min} kare (dönem ${win.epoch})` : '–'} />
         <Row k="İstek kararı" v={REASON_TEXT[ml.reason] ?? '–'} />
-        <Row k="Son tahmin" v={ml.result ? `${ml.result.label} (${ml.result.samples} kare)` : '–'} />
+        <Row k="Son tahmin" v={ml.result ? `${SHAPES[ml.result.label]?.name ?? ml.result.label} (${ml.result.samples} kare)` : '–'} />
         <Row k="API gecikmesi (son / medyan / p95)" v={lat ? `${lat.last.toFixed(0)} / ${lat.median.toFixed(0)} / ${lat.p95.toFixed(0)} ms (n=${lat.n})` : '–'} />
         <Row k="İstekler (gönderilen / yanıt / atılan / hata)" v={c ? `${c.sent} / ${c.ok} / ${c.ignored} / ${c.failed}` : '0'} />
         <Row k="Kamera FPS" v={Number.isFinite(fps) ? fps.toFixed(1) : '–'} />
