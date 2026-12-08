@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+  <rect width="960" height="480" fill="#ffffff"/>
+  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Sistem mimarisi</text>
+  <!-- Tarayıcı -->
+  <rect x="20" y="44" width="470" height="406" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="36" y="68" font-weight="bold" fill="#1e3a8a">Tarayıcı (React 19 + Vite) — istemci tarafı</text>
+  <g fill="#ffffff" stroke="#93c5fd">
+    <rect x="36" y="82" width="200" height="40" rx="6"/><rect x="36" y="136" width="200" height="40" rx="6"/>
+    <rect x="36" y="190" width="200" height="40" rx="6"/><rect x="36" y="244" width="200" height="40" rx="6"/>
+    <rect x="270" y="82" width="200" height="40" rx="6"/><rect x="270" y="136" width="200" height="40" rx="6"/>
+    <rect x="270" y="190" width="200" height="40" rx="6"/><rect x="270" y="244" width="200" height="40" rx="6"/>
+    <rect x="36" y="310" width="434" height="40" rx="6"/>
+  </g>
+  <g fill="#0f172a" text-anchor="middle">
+    <text x="136" y="100">Kamera (getUserMedia)</text><text x="136" y="114" font-size="11" fill="#475569">requestVideoFrameCallback</text>
+    <text x="136" y="154">MediaPipe Face Landmarker</text><text x="136" y="168" font-size="11" fill="#475569">478 nokta + 4×4 poz matrisi</text>
+    <text x="136" y="208">One Euro stabilizasyonu</text><text x="136" y="222" font-size="11" fill="#475569">konum, mesafe, açı, kuaterniyon</text>
+    <text x="136" y="262">2D afin / 3D (Three.js) çizim</text><text x="136" y="276" font-size="11" fill="#475569">occlusion maskeleri</text>
+    <text x="370" y="100">Geometrik yüz şekli</text><text x="370" y="114" font-size="11" fill="#475569">6 sınıf, kalite kapıları, medyan</text>
+    <text x="370" y="154">21 ML özelliği + 60 kare medyanı</text><text x="370" y="168" font-size="11" fill="#475569">faceShapeFeatures, MlFeatureWindow</text>
+    <text x="370" y="208">MlPredictor (istek politikası)</text><text x="370" y="222" font-size="11" fill="#475569">≥2 sn, değişim &gt; %1, sıra/dönem</text>
+    <text x="370" y="262">Gözlük önerileri</text><text x="370" y="276" font-size="11" fill="#475569">oranlar veya SVM sınıfı prototipi</text>
+    <text x="253" y="327" font-size="11.5">Arayüz: katalog, yüz analizi (Geometrik / SVM / Karşılaştır), Algoritma Modu,</text>
+    <text x="253" y="342" font-size="11.5">değerlendirmeler, profil, admin — ağ erişimi yalnızca src/api/client.js</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M136 122 V134"/><path d="M136 176 V188"/><path d="M136 230 V242"/>
+    <path d="M236 156 H268"/><path d="M236 150 C252 150 252 102 268 102"/><path d="M370 176 V188"/>
+  </g>
+  <rect x="36" y="370" width="434" height="66" rx="6" fill="#fef9c3" stroke="#eab308"/>
+  <text x="253" y="390" text-anchor="middle" font-weight="bold" fill="#713f12">Gizlilik sınırı</text>
+  <text x="253" y="407" text-anchor="middle" fill="#713f12">Kamera görüntüsü ve 478 yüz noktası tarayıcıdan çıkmaz.</text>
+  <text x="253" y="424" text-anchor="middle" fill="#713f12">Sunucuya giden: hesap/katalog istekleri ve yalnızca 21 sayı (SVM).</text>
+  <!-- Backend -->
+  <rect x="560" y="44" width="380" height="270" rx="10" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="576" y="68" font-weight="bold" fill="#14532d">FastAPI (127.0.0.1:8000)</text>
+  <g fill="#ffffff" stroke="#86efac"><rect x="576" y="82" width="348" height="34" rx="6"/><rect x="576" y="124" width="348" height="34" rx="6"/><rect x="576" y="166" width="348" height="34" rx="6"/><rect x="576" y="208" width="348" height="34" rx="6"/><rect x="576" y="250" width="348" height="48" rx="6"/></g>
+  <g fill="#0f172a">
+    <text x="588" y="104">/api/catalog, /api/glasses, /api/recommendation-rules</text>
+    <text x="588" y="146">/api/glasses/{slug}/reviews, /api/reviews/{id}</text>
+    <text x="588" y="188">/api/auth, /api/me (oturum çerezi, scrypt)</text>
+    <text x="588" y="230">/api/admin/* (her istekte rol denetimi)</text>
+    <text x="588" y="270">/api/ml/face-shape/model · /predict</text>
+    <text x="588" y="288" font-size="11" fill="#475569">açılışta bir kez yüklenen SVM (JSON + SHA-256 manifest)</text>
+  </g>
+  <rect x="640" y="350" width="220" height="78" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <text x="750" y="380" text-anchor="middle" font-weight="bold" fill="#3b0764">PostgreSQL 16</text>
+  <text x="750" y="398" text-anchor="middle" fill="#3b0764">SQLAlchemy 2 + Alembic</text>
+  <text x="750" y="415" text-anchor="middle" font-size="11" fill="#475569">6 tablo; yüz/ML verisi tablosu yok</text>
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M490 200 H558"/><path d="M750 314 V348"/>
+  </g>
+  <text x="524" y="192" text-anchor="middle" font-size="11" fill="#475569">/api</text>
+  <text x="524" y="216" text-anchor="middle" font-size="11" fill="#475569">Vite proxy</text>
+  <text x="760" y="340" font-size="11" fill="#475569">ORM (parametreli sorgu)</text>
+  <text x="880" y="372" font-size="11" fill="#475569" text-anchor="end"> </text><text x="560" y="455" font-size="11" fill="#475569">Çevrimdışı (ml/): veri seti → MediaPipe (Python) → 21 özellik</text><text x="560" y="469" font-size="11" fill="#475569">→ RF/SVM eğitimi → JSON modelin backend’e aktarımı</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="Helvetica, Arial, sans-serif" font-size="12.5">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+  <rect width="960" height="430" fill="#ffffff"/>
+  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Kare başına görüntü işleme akışı</text>
+  <g stroke="#64748b" fill="#f8fafc">
+    <rect x="20" y="50" width="150" height="56" rx="8"/><rect x="200" y="50" width="170" height="56" rx="8"/><rect x="400" y="50" width="170" height="56" rx="8"/><rect x="600" y="50" width="160" height="56" rx="8"/><rect x="790" y="50" width="150" height="56" rx="8"/>
+  </g>
+  <g text-anchor="middle" fill="#0f172a">
+    <text x="95" y="74" font-weight="bold">Kamera karesi</text><text x="95" y="92" font-size="11" fill="#475569">1280×720, ~30 FPS</text>
+    <text x="285" y="74" font-weight="bold">Yüz noktası tespiti</text><text x="285" y="92" font-size="11" fill="#475569">MediaPipe: 478 nokta + matris</text>
+    <text x="485" y="74" font-weight="bold">Geometri</text><text x="485" y="92" font-size="11" fill="#475569">göz merkezleri, d, θ, yaw/pitch/roll</text>
+    <text x="680" y="74" font-weight="bold">One Euro filtresi</text><text x="680" y="92" font-size="11" fill="#475569">uyarlanır kesim frekansı</text>
+    <text x="865" y="74" font-weight="bold">Gözlük çizimi</text><text x="865" y="92" font-size="11" fill="#475569">2D afin · 3D + occlusion</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)"><path d="M170 78 H198"/><path d="M370 78 H398"/><path d="M570 78 H598"/><path d="M760 78 H788"/><path d="M285 106 V150"/></g>
+  <text x="300" y="132" font-size="11" fill="#475569">yüz yoksa: gözlük gizlenir, tahminci 15 karede sıfırlanır</text>
+  <rect x="150" y="152" width="660" height="56" rx="8" fill="#fff7ed" stroke="#f97316"/>
+  <text x="480" y="176" text-anchor="middle" font-weight="bold" fill="#7c2d12">Kalite kapıları (her kare)</text>
+  <text x="480" y="194" text-anchor="middle" font-size="11.5" fill="#7c2d12">poz (yaw/pitch/roll) · kadraj · uzaklık · ağız kapalı (histerezis) · makul oranlar · alın görünür (ten rengi, 10 karede bir)</text>
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)"><path d="M300 208 V246"/><path d="M660 208 V246"/></g>
+  <rect x="60" y="248" width="400" height="104" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="260" y="272" text-anchor="middle" font-weight="bold" fill="#1e3a8a">Geometrik yöntem (tarayıcı)</text>
+  <text x="260" y="292" text-anchor="middle" fill="#1e3a8a">5 oran (L, F, J, C, A) → çok kareli medyan</text>
+  <text x="260" y="310" text-anchor="middle" fill="#1e3a8a">→ 6 prototipe Gauss benzerliği → softmax</text>
+  <text x="260" y="328" text-anchor="middle" fill="#1e3a8a">→ yaklaşık şekil + benzerlik yüzdeleri</text>
+  <rect x="500" y="248" width="400" height="104" rx="8" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="700" y="272" text-anchor="middle" font-weight="bold" fill="#14532d">SVM yöntemi (tarayıcı → sunucu)</text>
+  <text x="700" y="292" text-anchor="middle" fill="#14532d">21 özellik → son 60 karenin medyanı (≥ 30 kare)</text>
+  <text x="700" y="310" text-anchor="middle" fill="#14532d">→ POST 21 sayı (≥ 2 sn arayla) → StandardScaler</text>
+  <text x="700" y="328" text-anchor="middle" fill="#14532d">→ RBF SVM, 10 ikili oylama → sınıf + oylar (5 sınıf)</text>
+  <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#a)"><path d="M260 352 V384"/><path d="M700 352 V384"/></g>
+  <rect x="150" y="386" width="660" height="34" rx="8" fill="#f8fafc" stroke="#64748b"/>
+  <text x="480" y="408" text-anchor="middle" fill="#0f172a">Gözlük önerileri: seçilen yönteme göre oranlar (geometrik) ya da tahmin edilen sınıfın prototip oranları (SVM)</text>
+</svg>

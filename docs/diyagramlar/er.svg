@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="960" height="520" fill="#ffffff"/>
+  <text x="480" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Veri tabanı ER diyagramı (PostgreSQL 16, Alembic 0002)</text>
+  <g font-family="Menlo, monospace" font-size="11.5" fill="#0f172a">
+    <!-- users -->
+    <rect x="30" y="50" width="250" height="186" rx="6" fill="#fff" stroke="#334155"/><rect x="30" y="50" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="42" y="68" fill="#fff" font-weight="bold">users</text>
+    <text x="42" y="94">PK id</text><text x="42" y="112">   email (benzersiz)</text><text x="42" y="130">   display_name</text><text x="42" y="148">   password_hash (scrypt)</text><text x="42" y="166">   role (user | admin)</text><text x="42" y="184">   is_active</text><text x="42" y="202">   last_login_at</text><text x="42" y="220">   created_at, updated_at</text>
+    <!-- user_sessions -->
+    <rect x="30" y="300" width="250" height="114" rx="6" fill="#fff" stroke="#334155"/><rect x="30" y="300" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="42" y="318" fill="#fff" font-weight="bold">user_sessions</text>
+    <text x="42" y="344">PK id</text><text x="42" y="362">FK user_id → users</text><text x="42" y="380">   token_hash (SHA-256)</text><text x="42" y="398">   created_at, expires_at</text>
+    <!-- favorites -->
+    <rect x="355" y="50" width="250" height="96" rx="6" fill="#fff" stroke="#334155"/><rect x="355" y="50" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="367" y="68" fill="#fff" font-weight="bold">favorites</text>
+    <text x="367" y="94">PK,FK user_id → users</text><text x="367" y="112">PK,FK glasses_id → glasses</text><text x="367" y="130">   created_at</text>
+    <!-- reviews -->
+    <rect x="355" y="250" width="250" height="150" rx="6" fill="#fff" stroke="#334155"/><rect x="355" y="250" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="367" y="268" fill="#fff" font-weight="bold">reviews</text>
+    <text x="367" y="294">PK id</text><text x="367" y="312">FK glasses_id → glasses</text><text x="367" y="330">FK user_id → users (NULL)</text><text x="367" y="348">   rating (1–5)</text><text x="367" y="366">   comment (≤ 1000)</text><text x="367" y="384">   created_at, updated_at</text>
+    <!-- glasses -->
+    <rect x="680" y="50" width="250" height="240" rx="6" fill="#fff" stroke="#334155"/><rect x="680" y="50" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="692" y="68" fill="#fff" font-weight="bold">glasses</text>
+    <text x="692" y="94">PK id</text><text x="692" y="112">   slug (benzersiz)</text><text x="692" y="130">   name, description</text><text x="692" y="148">   image_path, modes[]</text><text x="692" y="166">   anchors, lens (JSONB)</text><text x="692" y="184">   rim, traits (JSONB)</text><text x="692" y="202">   bridge, double_bridge</text><text x="692" y="220">   hand_drawn_svg</text><text x="692" y="238">   sort_order, is_active</text><text x="692" y="256">   created_at, updated_at</text>
+    <!-- rules -->
+    <rect x="680" y="330" width="250" height="150" rx="6" fill="#fff" stroke="#334155"/><rect x="680" y="330" width="250" height="26" rx="6" fill="#334155"/>
+    <text x="692" y="348" fill="#fff" font-weight="bold">recommendation_rules</text>
+    <text x="692" y="374">PK id</text><text x="692" y="392">   key (benzersiz), sort_order</text><text x="692" y="410">   weight, face_descriptor</text><text x="692" y="428">   descriptor_formula</text><text x="692" y="446">   frame_term_formula</text><text x="692" y="464">   açıklama/gerekçe metinleri</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.4" fill="none">
+    <path d="M155 236 V300"/><path d="M280 100 H355"/><path d="M605 100 H680"/><path d="M280 140 C320 140 320 320 355 320"/><path d="M605 300 C640 300 640 200 680 200"/>
+  </g>
+  <g font-size="11" fill="#475569">
+    <text x="162" y="258">1</text><text x="162" y="294">N</text>
+    <text x="286" y="94">1</text><text x="342" y="94">N</text><text x="611" y="94">N</text><text x="668" y="94">1</text>
+    <text x="286" y="134">1</text><text x="342" y="314">N</text><text x="611" y="294">N</text><text x="668" y="194">1</text>
+  </g>
+  <text x="30" y="440" font-size="11.5" fill="#334155">Silme kuralları: kullanıcı silinirse oturum ve favorileri silinir (CASCADE), yorumu anonim kalır (SET NULL);</text>
+  <text x="30" y="458" font-size="11.5" fill="#334155">gözlükler silinmez, is_active=false ile pasife alınır. Kullanıcı başına gözlükte tek değerlendirme (kısmi benzersiz indeks).</text>
+  <text x="30" y="476" font-size="11.5" fill="#334155">recommendation_rules diğer tablolarla ilişkili değildir. Görüntü, yüz noktası ve SVM özellikleri için tablo yoktur.</text>
+</svg>

@@ -1,23 +1,65 @@
 # Gerçek Zamanlı Sanal Gözlük Deneme Sistemi — Teknik Rapor
 
-**Ders:** Görüntü İşleme · **İlk sürüm:** 31 Ekim 2026 · **Güncelleme:** Aralık 2026 (Aşama 9–14: backend, PostgreSQL, kullanıcı/admin, makine öğrenmesi)
-**Kaynak kod:** https://github.com/senanurceylan/virtual-glasses-try-on
+**Ders:** Görüntü İşleme · **Tarih:** Aralık 2026 (ilk sürüm: 31 Ekim 2026)  
+**Kaynak kod:** https://github.com/senanurceylan/virtual-glasses-try-on  
+**Biçim:** Üniversiteye ait özel bir şablon verilmediği için standart akademik rapor düzeni (özet, yöntem, deney,
+sonuç, kaynakça) kullanılmıştır.
 
-> **Okuma notu.** Bu raporda üç tür bilgi birbirinden ayrı tutulmuştur:
-> - **[Gerçek ölçüm]:** gerçek kamerayla, tek bir cihazda toplanan veriler (Bölüm 13).
+> **Okuma notu.** Bu raporda dört tür bilgi birbirinden ayrı tutulmuştur:
+> - **[Gerçek ölçüm]:** gerçek kamerayla ya da gerçek sistemde, tek bir cihazda (MacBook Air M2) toplanan veriler.
 > - **[Sentetik]:** bilinen yapay girdilerle yapılan testler ve benchmark'lar. Algoritmanın tasarlandığı gibi
 >   çalıştığını gösterir; gerçek dünya doğruluğunu kanıtlamaz.
 > - **[Teorik]:** yöntemlerin formül ve gerekçeleri.
 > - **[Veri seti etiket uyumu]:** herkese açık bir yüz şekli veri setinin etiketlerine göre hesaplanan doğruluk ve
->   F1 değerleri (Bölüm 15). Etiketler gürültülüdür ve veri seti dar bir kitleyi temsil eder; bu değerler
+>   F1 değerleri (Bölüm 13–17). Etiketler gürültülüdür ve veri seti dar bir kitleyi temsil eder; bu değerler
 >   **gerçek dünyadaki yüz şekli doğruluğu değildir** ve canlı kamera performansını göstermez.
->
-> Bölüm 1–13 ilk sürümdeki (Aşama 0–8) istemci tarafı sistemi anlatır. Backend, PostgreSQL, kullanıcı/admin
-> sistemi (Bölüm 14) ve makine öğrenmesi (Bölüm 15) sonradan eklenmiştir.
 
 ---
 
-## 1. Özet
+## İçindekiler
+
+1. Proje başlığı
+2. Özet
+3. Projenin amacı ve kapsamı
+4. Problem tanımı
+5. Kullanılan teknolojiler
+6. Sistem mimarisi
+7. Görüntü işleme yöntemleri
+8. MediaPipe ve yüz noktaları
+9. 2D ve 3D gözlük yerleştirme
+10. Geometrik dönüşümler
+11. One Euro filtresi
+12. Geometrik yüz şekli algoritması
+13. Veri seti ve veri ön işleme
+14. Özellik çıkarımı
+15. Random Forest ve SVM modelleri
+16. Deneysel yöntem
+17. Model karşılaştırmaları
+18. Performans sonuçları
+19. FastAPI ve PostgreSQL mimarisi
+20. Veri tabanı şeması
+21. Kullanıcı ve admin sistemi
+22. Test sonuçları
+23. Güvenlik ve gizlilik
+24. Uygulama ekran görüntüleri
+25. Sınırlamalar ve gelecek çalışmalar
+26. Sonuç
+27. Kaynakça
+
+Ek A — Tekrar üretilebilirlik
+
+## 1. Proje başlığı
+
+**Gerçek Zamanlı Sanal Gözlük Deneme Sistemi**
+*(Real-time Virtual Glasses Try-On: MediaPipe yüz noktaları, 2D/3D yerleştirme, geometrik ve makine öğrenmesi
+tabanlı yüz şekli analizi)*
+
+Web kamerasından alınan görüntüde yüzü ve 478 yüz noktasını gerçek zamanlı izleyen, gözlük modellerini yüze uygun
+konum, ölçek ve açıyla yerleştiren, yüz şeklini iki yöntemle (elle tanımlanmış geometrik prototipler ve veri
+setiyle eğitilmiş bir SVM) tahmin ederek çerçeve öneren bir web uygulamasıdır. Destekleyici bileşenler olarak
+FastAPI + PostgreSQL ile katalog, değerlendirme ve kullanıcı/admin sistemi bulunur.
+
+## 2. Özet
 
 Bu çalışmada web tarayıcısında çalışan, gerçek zamanlı bir sanal gözlük deneme sistemi geliştirilmiştir.
 Sistem, kullanıcının kamera görüntüsünü yalnızca istemci tarafında işler; hiçbir görüntü sunucuya gönderilmez.
@@ -39,26 +81,12 @@ Sistem, kullanıcının kamera görüntüsünü yalnızca istemci tarafında iş
   eğitilip geometrik algoritmayla aynı test kümesinde karşılaştırılmıştır. Seçilen SVM, FastAPI'de ayrı bir
   servis olarak çalışır; tarayıcı yalnızca 21 oranın çok kareli medyanını gönderir.
 
-İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 381 frontend + 180 backend testi; Bölüm 12.1). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
+İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 382 frontend + 193 backend testi; Bölüm 22). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
 çıkarımı) yapılan üç tekrarlı ölçümde tüm senaryolarda ortalama hız yaklaşık 30 FPS'tir. Bu değer kameranın kare
 hızı sınırıdır. Ortalama kare işleme süresi 16,6–17,3 ms arasındadır ve bu sürenin %94–98'ini yüz noktası
 tespiti oluşturur.
 
-## 2. Giriş ve problem tanımı
-
-Gözlük alışverişinin çevrimiçi yapılması, kullanıcının çerçeveyi yüzünde görmeden seçmesini gerektirir.
-Sanal deneme sistemleri bu sorunu artırılmış gerçeklik ile çözmeyi amaçlar. Problem, görüntü işleme açısından
-şu alt problemlere ayrılır:
-
-1. **Yüz geometrisinin kestirimi:** Tek bir RGB kameradan, her karede yüzün konumunu, ölçeğini ve yönünü bulmak.
-2. **Geometrik yerleştirme:** Gözlük modelini bu geometriye göre görüntü düzlemine dönüştürmek.
-3. **Görünürlük (occlusion):** Gözlüğün kafa tarafından örtülmesi gereken kısımlarını gizlemek.
-4. **Zamansal kararlılık:** Kareden kareye oluşan tahmin gürültüsünün gözlükte titreme yaratmasını engellemek.
-5. **Gerçek zamanlılık:** Tüm bunları tarayıcıda kare hızına yetişecek sürede yapmak.
-
-Ek olarak, ölçülen yüz oranlarından yaklaşık bir yüz şekli tahmini ve buna dayalı çerçeve önerisi üretilmiştir.
-
-## 3. Amaç ve kapsam
+## 3. Projenin amacı ve kapsamı
 
 **Amaçlar**
 - Tarayıcıda, kurulum gerektirmeden çalışan ve görüntüyü cihaz dışına çıkarmayan bir sistem.
@@ -74,7 +102,21 @@ Ek olarak, ölçülen yüz oranlarından yaklaşık bir yüz şekli tahmini ve b
   herkese açık bir veri setinin etiketleriyle karşılaştırma yapılmıştır; kamera görüntüsü toplanmamıştır).
 - Mobil cihazlarda ve Safari/Firefox'ta kapsamlı test.
 
-## 4. Kullanılan teknolojiler
+## 4. Problem tanımı
+
+Gözlük alışverişinin çevrimiçi yapılması, kullanıcının çerçeveyi yüzünde görmeden seçmesini gerektirir.
+Sanal deneme sistemleri bu sorunu artırılmış gerçeklik ile çözmeyi amaçlar. Problem, görüntü işleme açısından
+şu alt problemlere ayrılır:
+
+1. **Yüz geometrisinin kestirimi:** Tek bir RGB kameradan, her karede yüzün konumunu, ölçeğini ve yönünü bulmak.
+2. **Geometrik yerleştirme:** Gözlük modelini bu geometriye göre görüntü düzlemine dönüştürmek.
+3. **Görünürlük (occlusion):** Gözlüğün kafa tarafından örtülmesi gereken kısımlarını gizlemek.
+4. **Zamansal kararlılık:** Kareden kareye oluşan tahmin gürültüsünün gözlükte titreme yaratmasını engellemek.
+5. **Gerçek zamanlılık:** Tüm bunları tarayıcıda kare hızına yetişecek sürede yapmak.
+
+Ek olarak, ölçülen yüz oranlarından yaklaşık bir yüz şekli tahmini ve buna dayalı çerçeve önerisi üretilmiştir.
+
+## 5. Kullanılan teknolojiler
 
 | Bileşen | Sürüm | Kullanım amacı |
 |---|---|---|
@@ -93,9 +135,17 @@ Ek olarak, ölçülen yüz oranlarından yaklaşık bir yüz şekli tahmini ve b
 Dış görüntü işleme kütüphanesi (ör. OpenCV) kullanılmamıştır. Geometri, filtreleme, yüz şekli ve ten kontrolü
 hesapları proje içinde, React'ten bağımsız saf JavaScript modülleri (`src/core`) olarak yazılmıştır.
 
-## 5. Sistem mimarisi ve veri akışı
+## 6. Sistem mimarisi
 
-### 5.1 Katmanlar
+Sistem üç parçadan oluşur: (i) tüm görüntü işlemenin yapıldığı tarayıcı uygulaması, (ii) katalog, hesap ve SVM
+tahmini için FastAPI sunucusu, (iii) PostgreSQL veri tabanı. Ayrıca, yalnızca geliştirme sırasında çalıştırılan
+çevrimdışı bir Python ortamı (`ml/`) veri setinden özellik çıkarır ve modelleri eğitir.
+
+![Sistem mimarisi](diyagramlar/mimari.svg)
+
+*Şekil 1. Sistem mimarisi ve gizlilik sınırı.*
+
+### 6.1 Katmanlar
 
 ```
 src/core/        Saf, test edilebilir mantık (geometri, filtre, yüz şekli, öneri, ölçüm, ML özellikleri)
@@ -108,21 +158,29 @@ backend/alembic/ Şema göçleri (0001 katalog/yorum/kurallar, 0002 kullanıcı/
 ml/              Çevrimdışı Python: özellik çıkarımı, veri denetimi, eğitim, modelin dışa aktarımı
 ```
 
-**Bileşenler ve sınırlar**
-
-```
-┌──────────────── Tarayıcı (React + Vite) ────────────────┐        ┌──────── FastAPI (127.0.0.1:8000) ────────┐
-│ kamera → MediaPipe (478 nokta) → 2D/3D gözlük, One Euro │        │ /api/catalog, /glasses, /reviews          │──┐
-│        → geometrik yüz şekli (6 sınıf, tamamen yerel)   │  /api  │ /api/auth, /me, /admin  (oturum çerezi)   │  │ SQLAlchemy
-│        → 21 özellik → 60 kare medyanı ─────────────────────────▶ │ /api/ml/face-shape/predict (21 sayı)      │  ▼
-│ görüntü ve noktalar tarayıcıdan ÇIKMAZ                  │ (Vite  │   └ açılışta bir kez yüklenen SVM (JSON)  │ PostgreSQL 16
-└─────────────────────────────────────────────────────────┘ proxy) └───────────────────────────────────────────┘
-```
-
 Backend kapalıyken kamera, deneme, geometrik analiz ve öneriler çalışır; katalog yerel kopyadan yüklenir,
 hesap işlemleri ve SVM "kullanılamıyor" olarak gösterilir.
 
-### 5.2 Kare başına işlem hattı (`src/hooks/useFaceTracking.js`)
+## 7. Görüntü işleme yöntemleri
+
+Görüntü işleme hattı her kamera karesinde tarayıcıda çalışır ve şu yöntemleri birleştirir:
+
+| Adım | Yöntem | Bölüm |
+|---|---|---|
+| Yüz ve nokta tespiti | Evrişimli sinir ağı tabanlı yüz ağı kestirimi (MediaPipe Face Landmarker) | 8 |
+| Geometrik ölçüm | Nokta koordinatlarından uzaklık, açı ve oran hesabı; normalize oranlar | 9, 12, 14 |
+| Geometrik dönüşüm | 2D afin dönüşüm, 3D dönme (kuaterniyon), ortografik izdüşüm | 9, 10 |
+| Zamansal filtreleme | One Euro uyarlanır alçak geçiren filtre | 11 |
+| Görünürlük | Derinlik tamponuna yazan maskelerle occlusion | 9 |
+| Renk analizi | Alın bölgesinde ten rengi kontrolü (YCbCr, BT.601) | 12 |
+| Çok kareli kestirim | Kalite kapıları + özellik bazında medyan | 12, 19 |
+| Sınıflandırma | Prototip benzerliği (geometrik) ve RBF SVM (öğrenilmiş) | 12, 15 |
+
+![Görüntü işleme akışı](diyagramlar/isleme-hatti.svg)
+
+*Şekil 2. Kare başına görüntü işleme akışı.*
+
+### 7.1 Kare başına işlem hattı (`src/hooks/useFaceTracking.js`)
 
 ```
 kamera karesi (requestVideoFrameCallback)
@@ -139,27 +197,18 @@ kamera karesi (requestVideoFrameCallback)
 Kare döngüsü React durumuna bağlı değildir. Paneller, son sonuçları referanslar üzerinden periyodik olarak
 (4–5 Hz) okur. Böylece arayüz yeniden çizimi kare döngüsünü yavaşlatmaz.
 
-### 5.3 Görüntü katmanları ve aynalama
+### 7.2 Görüntü katmanları ve aynalama
 
 Video ve tüm canvas'lar aynı iç çözünürlüğe (video çözünürlüğü, ör. 1280×720) ve aynı `object-fit: cover`
 yerleşimine sahiptir. Ayna görüntüsü, video ile çizim canvas'larını içeren kapsayıcıya tek bir CSS
 `scaleX(−1)` dönüşümüyle verilir. Tüm hesaplar aynalanmamış ham görüntü koordinatlarında yapılır.
 
 Yazı içeren katmanlar (Algoritma Modu etiketleri, durum göstergeleri) aynalanmamış kapsayıcıdadır. Bu katmanda
-ham x koordinatı ekranda `W − x` konumuna yazılır. Hizalamanın doğruluğu Bölüm 12'deki testlerle sınanmıştır.
+ham x koordinatı ekranda `W − x` konumuna yazılır. Hizalamanın doğruluğu Bölüm 22'deki testlerle sınanmıştır.
 
-### 5.4 Gizlilik
+## 8. MediaPipe ve yüz noktaları
 
-Görüntü işleme tamamen tarayıcıda yapılır. Ekran görüntüsü ve ölçüm sonuçları yalnızca kullanıcının
-bilgisayarına indirilir. Backend eklendikten sonra tüm ağ erişimi tek bir modülden (`src/api/client.js`)
-yapılır; uygulama kodunun geri kalanında doğrudan ağ çağrısı (`fetch(`, `XMLHttpRequest`, `sendBeacon`,
-`WebSocket`) bulunmadığı bir testle denetlenir. Sunucuya giden veriler: katalog/yorum/hesap istekleri ve SVM
-modunda yalnızca 21 geometrik oran. Bu oranlar veri tabanına ve günlüğe yazılmaz (testle denetlenir); şema
-bilinmeyen alanları (ör. `landmarks`) reddeder.
-
-## 6. Yüz landmark tespiti
-
-### 6.1 Model [Teorik]
+### 8.1 Model [Teorik]
 
 Google'ın MediaPipe Face Landmarker görevi kullanılmıştır [1]. Model paketi iki aşamalıdır:
 1. **BlazeFace** tabanlı yüz tespit edicisi yüzü bulur [2].
@@ -172,7 +221,7 @@ koordinatlardadır:
 - x, y ∈ [0, 1], görüntü genişliği ve yüksekliğine göre;
 - z göreli derinliktir ve x ile yaklaşık aynı ölçektedir; mutlak mesafe değildir.
 
-### 6.2 Uygulama (`src/core/faceLandmarker.js`)
+### 8.2 Uygulama (`src/core/faceLandmarker.js`)
 
 | Ayar | Değer |
 |---|---|
@@ -191,7 +240,7 @@ Yüz var/yok durumu histerezisle izlenir (`facePresence.js`):
 
 Tek karelik tespit kaçırmaları kullanıcı uyarısını yanıp söndürmez.
 
-### 6.3 Bölge sınıflandırması (Algoritma Modu)
+### 8.3 Bölge sınıflandırması (Algoritma Modu)
 
 Noktalar görselleştirme için yedi bölgeye ayrılır: yüz ovali, göz, kaş, iris, dudak, burun, diğer.
 - **Oval, göz, kaş, iris ve dudak:** MediaPipe'ın kontur bağlantı listelerinden alınır.
@@ -205,9 +254,9 @@ Bölgelerin anatomik yerleri, model dosyasındaki kanonik yüz ağı üzerinde o
 - dudaklar burnun altında;
 - oval noktaları yüz çevresinde.
 
-## 7. 2D gözlük yerleştirme ve geometrik dönüşümler
+## 9. 2D ve 3D gözlük yerleştirme
 
-### 7.1 Göz merkezleri ve referans çizgisi (`src/core/eyeGeometry.js`)
+### 9.1 Göz merkezleri ve referans çizgisi (`src/core/eyeGeometry.js`)
 
 Göz bebeği yerine göz köşeleri kullanılır, çünkü göz köşeleri bakış yönünden etkilenmez:
 
@@ -221,7 +270,38 @@ Bu iki merkezden şu büyüklükler türetilir:
 - θ = atan2(Δy, Δx)
 - merkez c = (R + L) / 2
 
-### 7.2 Afin dönüşüm [Teorik + uygulama]
+### 9.2 Poz
+
+- **Dönme:** Dönüşüm matrisi ayrıştırılır (konum, kuaterniyon, ölçek). Yalnızca dönme kısmı (birim
+  kuaterniyon) kullanılır. Euler açıları 'YXZ' sırasıyla raporlanır: yaw (y), pitch (x), roll (z).
+- **Konum ve ölçek:** Matrisin öteleme kısmı MediaPipe'ın varsaydığı sanal perspektif kameraya göredir. Gerçek
+  kameranın iç parametreleri bilinmediğinden konum ve ölçek matristen alınmaz; landmark'lardan hesaplanır:
+  - konum = göz merkezi c'nin dünya koordinatı (c_x, −c_y, −c_z);
+  - ölçek: px/cm = d₃D / 6,3 cm.
+- **Ölçek varsayımı:** 3D model santimetre cinsinden kurulmuştur. 6,3 cm, yetişkin göz bebeği mesafesi için
+  literatürde verilen ortalamaya yakın bir değerdir [7]. Gerçek mesafe kişiden kişiye değiştiğinden, gözlüğün
+  mutlak boyutu yaklaşıktır.
+
+### 9.3 Occlusion (`src/render/three/occluders.js`)
+
+Gözlük sapları kafa yana döndüğünde kafanın arkasında kalmalıdır. Bunun için renk tamponuna yazmayan
+(`colorWrite = false`), yalnızca derinlik tamponuna yazan iki görünmez maske kullanılır [8]:
+
+1. **Yüz ağı maskesi:** 478 noktadan her karede güncellenen gerçek yüz yüzeyi. Üçgenler MediaPipe tesselasyon
+   kenarlarından elde edilir.
+2. **Kafa elipsoidi:** Yüz ağı kafanın yalnızca önünü kapsar. Arka kısım için kafa pozuna bağlı bir elipsoid
+   kullanılır (yerel merkez (0; 1,0; −8,6) cm, yarıçaplar (6,9; 9,2; 9,6) cm).
+
+Çizim iki geçişte yapılır:
+1. Maskeler (`renderOrder = −1`) ve saplar çizilir. Saplar derinlik testinden geçemezse gizlenir.
+2. Derinlik tamponu temizlenir; ön çerçeve, camlar ve köprü çizilir. Böylece ön çerçeve burunla kesişip
+   kırpılmaz.
+
+**Sınırlama:** Saç ve kulaklar modellenmemiştir; elipsoid kaba bir kafa yaklaşımıdır.
+
+## 10. Geometrik dönüşümler
+
+### 10.1 Afin dönüşüm [Teorik + uygulama]
 
 Gözlük görseli 1200×460 piksellik bir PNG'dir. Görseldeki göz noktaları (çapalar) a_R = (330, 200) ve
 a_L = (870, 200) konumundadır; aralarındaki mesafe d_g = 540 px, açıları θ_g = 0'dır. Dönüşüm, görseli bu
@@ -242,9 +322,7 @@ Derinlik bileşenini içeren d₃D ise yaklaşık sabit kalır. Yatay ölçeğin
 düz bir görselde yanal dönüşün yaklaşık bir karşılığıdır. Gerçek bir perspektif dönüşüm değildir; büyük yaw
 açılarında 3D mod tercih edilmelidir.
 
-## 8. 3D kafa pozu ve occlusion
-
-### 8.1 Koordinat sistemleri (`src/core/headPose.js`)
+### 10.2 Koordinat sistemleri (`src/core/headPose.js`)
 
 | Uzay | Eksenler |
 |---|---|
@@ -252,45 +330,16 @@ açılarında 3D mod tercih edilmelidir.
 | Three.js dünyası (bu projede) | X = x, Y = −y, Z = −z (x sağa, y yukarı, z kameraya doğru) |
 | MediaPipe metrik uzayı | sağ el kuralı, y yukarı, z kameraya doğru, birim cm [5] |
 
-### 8.2 Poz
-
-- **Dönme:** Dönüşüm matrisi ayrıştırılır (konum, kuaterniyon, ölçek). Yalnızca dönme kısmı (birim
-  kuaterniyon) kullanılır. Euler açıları 'YXZ' sırasıyla raporlanır: yaw (y), pitch (x), roll (z).
-- **Konum ve ölçek:** Matrisin öteleme kısmı MediaPipe'ın varsaydığı sanal perspektif kameraya göredir. Gerçek
-  kameranın iç parametreleri bilinmediğinden konum ve ölçek matristen alınmaz; landmark'lardan hesaplanır:
-  - konum = göz merkezi c'nin dünya koordinatı (c_x, −c_y, −c_z);
-  - ölçek: px/cm = d₃D / 6,3 cm.
-- **Ölçek varsayımı:** 3D model santimetre cinsinden kurulmuştur. 6,3 cm, yetişkin göz bebeği mesafesi için
-  literatürde verilen ortalamaya yakın bir değerdir [7]. Gerçek mesafe kişiden kişiye değiştiğinden, gözlüğün
-  mutlak boyutu yaklaşıktır.
-
-### 8.3 Kamera modeli (`src/render/three/GlassesScene.js`)
+### 10.3 Kamera modeli (`src/render/three/GlassesScene.js`)
 
 Sahne, sınırları video pikselleriyle çakışan bir ortografik kamerayla çizilir. Böylece 3D gözlük 2D moddakiyle
 aynı göz merkezine oturur. Bu, zayıf perspektif (weak perspective) yaklaşımıdır [6]: Webcam senaryosunda yüzün
 kameraya uzaklığı yüzün kendi derinliğinden çok büyük olduğundan, perspektif bozulması küçüktür. Yaklaşımın
 avantajı gerçek kameranın görüş açısını gerektirmemesidir.
 
-### 8.4 Occlusion (`src/render/three/occluders.js`)
+## 11. One Euro filtresi
 
-Gözlük sapları kafa yana döndüğünde kafanın arkasında kalmalıdır. Bunun için renk tamponuna yazmayan
-(`colorWrite = false`), yalnızca derinlik tamponuna yazan iki görünmez maske kullanılır [8]:
-
-1. **Yüz ağı maskesi:** 478 noktadan her karede güncellenen gerçek yüz yüzeyi. Üçgenler MediaPipe tesselasyon
-   kenarlarından elde edilir.
-2. **Kafa elipsoidi:** Yüz ağı kafanın yalnızca önünü kapsar. Arka kısım için kafa pozuna bağlı bir elipsoid
-   kullanılır (yerel merkez (0; 1,0; −8,6) cm, yarıçaplar (6,9; 9,2; 9,6) cm).
-
-Çizim iki geçişte yapılır:
-1. Maskeler (`renderOrder = −1`) ve saplar çizilir. Saplar derinlik testinden geçemezse gizlenir.
-2. Derinlik tamponu temizlenir; ön çerçeve, camlar ve köprü çizilir. Böylece ön çerçeve burunla kesişip
-   kırpılmaz.
-
-**Sınırlama:** Saç ve kulaklar modellenmemiştir; elipsoid kaba bir kafa yaklaşımıdır.
-
-## 9. One Euro filtresi
-
-### 9.1 Yöntem [Teorik] (Casiez, Roussel ve Vogel [9])
+### 11.1 Yöntem [Teorik] (Casiez, Roussel ve Vogel [9])
 
 ```
 α(fc, Δt) = r / (r + 1),   r = 2π · fc · Δt
@@ -304,7 +353,7 @@ x̂ = x̂ₖ₋₁ + α(fc, Δt) · (x − x̂ₖ₋₁)
 - Hızlı harekette fc büyür ve filtre ham değeri yakından izler (gecikme azalır).
 - Δt gerçek kare zaman damgalarından alınır. Böylece filtre farklı FPS'lerde saniye cinsinden benzer davranır.
 
-### 9.2 Uygulama (`src/core/oneEuroFilter.js`, `src/core/stabilizer.js`)
+### 11.2 Uygulama (`src/core/oneEuroFilter.js`, `src/core/stabilizer.js`)
 
 Parametreler: minCutoff = 1,0 Hz, β = 2,0, dCutoff = 1,0 Hz (arayüzden ayarlanabilir).
 
@@ -319,13 +368,13 @@ Parametreler: minCutoff = 1,0 Hz, β = 2,0, dCutoff = 1,0 Hz (arayüzden ayarlan
 - **Sıfırlama:** Yüz kaybolduğunda ya da kareler arasında 0,5 sn'den uzun boşluk olduğunda filtre durumu
   sıfırlanır. Böylece yeniden görünen yüz eski konumdan "kayarak" gelmez.
 
-## 10. Yüz şekli sınıflandırması
+## 12. Geometrik yüz şekli algoritması
 
 > **Önemli:** Bu bölümdeki sınıflandırma, gerçek etiketli bir yüz veri kümesiyle eğitilmemiş ve
 > doğrulanmamıştır. Prototip değerleri, kanonik yüz modeline göre literatürdeki niteliksel tanımlar yönünde
 > elle belirlenmiştir. Sonuç, kullanıcıya "yaklaşık tahmin" olarak sunulur.
 
-### 10.1 Ölçümler (`src/core/faceShape.js`)
+### 12.1 Ölçümler (`src/core/faceShape.js`)
 
 | Ölçü | Landmark'lar | Uzay |
 |---|---|---|
@@ -346,7 +395,7 @@ Parametreler: minCutoff = 1,0 Hz, β = 2,0, dCutoff = 1,0 Hz (arayüzden ayarlan
 
 Kanonik yüzde bu değerler L = 1,153, F = 0,819, J = 0,775, C = 0,419, A = 132,2°'dir.
 
-### 10.2 Sınıflandırma
+### 12.2 Sınıflandırma
 
 Her şekil bir prototip vektörüyle tanımlanır:
 
@@ -370,7 +419,7 @@ En yüksek olasılıklı şekil tahmindir. Sonuç ancak P ≥ 0,6 ve ikinci şek
 olarak sunulur; aksi halde iki şekil arasında kalındığı belirtilir. P değeri bir benzerlik ölçüsüdür;
 **doğrulanmış bir doğruluk oranı değildir.**
 
-### 10.3 Güvenilirlik koşulları (`src/core/faceShapeEstimator.js`)
+### 12.3 Güvenilirlik koşulları (`src/core/faceShapeEstimator.js`)
 
 Bir karenin ölçümü yalnızca aşağıdaki koşulların hepsi sağlanırsa örneğe eklenir. İlk sağlanmayan koşul
 kullanıcıya bildirilir.
@@ -389,7 +438,7 @@ Kararlılık için son 60 geçerli örneğin her oranda **medyanı** alınır. E
 sapma (MAD) eşiği aşılırsa ölçüm "kararsız" sayılır ve tahmin verilmez. Yüz 15 kare boyunca görünmezse
 örnekler silinir; kameranın önüne başka biri geçmiş olabilir.
 
-### 10.4 Değerlendirme
+### 12.4 Değerlendirme
 
 **[Sentetik]** 51 test, istenen oranlara sahip sentetik yüzlerle şunları doğrular:
 - ölçümlerin oranları geri bulması;
@@ -402,14 +451,14 @@ sapma (MAD) eşiği aşılırsa ölçüm "kararsız" sayılır ve tahmin verilme
 Bu testler algoritmanın **iç tutarlılığını** gösterir: prototipe göre üretilmiş bir yüz o prototip olarak
 sınıflanır. Gerçek yüzlerde sınıflandırma doğruluğu hakkında bilgi vermez. İlk sürümde etiketli veri
 olmadığından doğruluk, kesinlik, duyarlılık ya da F1 değeri raporlanmamıştı. Aşama 13'te geometrik algoritma
-değiştirilmeden herkese açık bir veri setinde de değerlendirilmiştir (Bölüm 15.4: makro F1 0,415). Bu da
+değiştirilmeden herkese açık bir veri setinde de değerlendirilmiştir (Bölüm 17: makro F1 0,415). Bu da
 gerçek dünya doğruluğu değil, gürültülü etiketlerle uyumdur.
 
 **[Gerçek gözlem, nitel]** Gerçek kamera testlerinde güvenilirlik koşullarının (baş dönük, ağız açık, uzak,
 saç alnı kapatıyor) uyarıları beklendiği gibi verdiği gözlenmiştir. Bu gözlem tahminin doğru olduğu anlamına
 gelmez.
 
-## 11. Gözlük öneri sistemi
+### 12.5 Gözlük öneri sistemi
 
 Öneriler, optik perakendede yaygın olan "denge ve karşıtlık" ilkesinin sayısal bir yorumudur. Bilimsel olarak
 doğrulanmış bir model değil, **estetik/sezgisel (heuristic) bir yaklaşımdır.** Puan, yüz şekli etiketine değil
@@ -442,97 +491,196 @@ Her öneri, katkısı belirgin kuralların metinsel gerekçesiyle sunulur. **[Se
 tutarlılığını sınar; örneğin kare yüzde yuvarlak çerçevenin ilk üçte, yuvarlak yüzde köşeli ve sığ
 dikdörtgen çerçevenin önde olması. Bu testler önerilerin kullanıcı memnuniyetini ölçmez.
 
-## 12. Testler ve deneysel değerlendirme
+## 13. Veri seti ve veri ön işleme
 
-### 12.1 Otomatik testler [Sentetik]
+Gerçek etiketli veri olmadan yüz şekli sınıflandırmasının doğruluğu hakkında bir şey söylenemeyeceği için
+herkese açık veri setleri araştırılmıştır (`ml/README.md`). Gerçek etiketli, sınıflarımıza uyan ve pratik olarak
+kullanılabilen tek kaynak niten19 "Face Shape Dataset" olmuştur [15]. Yapay (algoritmayla) etiketlenmiş ya da
+en-boy oranı bozulmuş türev setler, oranları bozacağı veya etiketleri gerçek olmadığı için kullanılmamıştır.
+Kendi kamera görüntülerimiz toplanmamıştır.
 
-`npm test` ile ilk sürümde 23 dosyada **312 test** çalışıyordu (31.10.2026). Son durumda (Aralık 2026)
-28 dosyada **381 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) **180 test** vardır;
-hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı değişmeden geçer.
+- **Kaynak:** Herkese açık "Face Shape Dataset" (niten19; 5 sınıf: kalp, uzun, oval, yuvarlak, kare; sınıf başına
+  1 000 görüntü). Veri seti ve yüz görüntüleri depoya eklenmemiştir.
+- **Temizleme:** 5 000 ham görüntü → 2 okunamayan, etiketi çelişen kopya gruplarındaki 20 görüntü ve 132 kopya
+  atıldı → **4 846 temiz görüntü**. Kopyalar algısal özet (dHash) + yüz noktası benzerliğiyle doğrulandı.
+- **Ayrım:** `StratifiedGroupKFold` (seed 13) ile 3 877 geliştirme / 969 nihai test. Hizalanmış nokta RMS ≤ 0,0065
+  olan görüntüler aynı gruba kondu (4 753 grup); bir grup hem eğitim hem testte bulunmaz.
+- **Etiket gürültüsü:** Etiketleme yöntemi belgelenmemiştir; aynı fotoğrafın farklı sınıflarla etiketlendiği
+  durumlar bulundu. Etiketler "doğru yüz şekli" değil, veri setini hazırlayanların yargısıdır.
+- **Kişi bazlı sızıntı:** Kimlik bilgisi yoktur, yüz tanıma kullanılmadı. Aynı ünlünün farklı fotoğrafları hem
+  eğitimde hem testte olabilir; sonuçlar bu nedenle iyimser olabilir.
+- **Kapsam:** Veri seti yalnızca kadın ünlülerden oluşur (makyaj, stüdyo ışığı, profesyonel kamera). Erkekler,
+  farklı yaş grupları ve web kamerası görüntüleri için genellenebilirlik ölçülmemiştir. Elmas sınıfı yoktur.
 
-| Alan | Dosyalar (test sayısı) |
-|---|---|
-| Kamera ve durum makinesi | camera (5), cameraController (8), facePresence (6) |
-| Landmark ve hizalama | landmarkUtils (4), landmarkOverlay (6), faceContours (2), faceMesh (4), landmarkAlignment (13) |
-| 2D geometri | eyeGeometry (15), glassesRenderer (3) |
-| 3D poz ve model | headPose (17), glassesModel3D (10), occluders (4) |
-| Stabilizasyon | oneEuroFilter (24), stabilizer (10) |
-| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (41; ten kontrolü testleri dahil) |
-| Algoritma Modu | algorithmMode (34) |
-| Ölçüm altyapısı | benchmark (18), perfMonitor (7) |
-| Arayüz ve ekran görüntüsü | ui (18), snapshot (7) |
+**Ön işleme adımları**
+1. Her görüntüde MediaPipe Face Landmarker (Python, sürüm 1.1.1; canlı sistemle aynı model) ile 478 nokta
+   çıkarıldı; yüz bulunamayan ya da okunamayan dosyalar atıldı.
+2. Kopyalar algısal özet (dHash) ile adaylandı, hizalanmış yüz noktası uzaklığıyla doğrulandı (aynı fotoğrafın
+   yeniden boyutlanmış/kırpılmış hâlleri). Aynı gruptaki etiketler çelişiyorsa grubun tamamı atıldı.
+3. Python ve JavaScript özellik kodlarının aynı sonucu verdiği 300 gerçek görüntüde doğrulandı (en büyük fark
+   5,7·10⁻¹⁴).
+4. Veri seti, görüntüler ve çıkarılan noktalar Git'e eklenmedi (`ml/out/`, depo dışı `veri/`).
 
-Öne çıkan doğrulamalar:
-- **Landmark hizalama:** MediaPipe kanonik yüz ağı 6 farklı baş pozuna döndürülüp ölçeklendiğinde, 478 noktanın
-  her biri tam landmark pikseline çizilir. Göz köşesi noktaları gözlüğün kullandığı göz merkezleriyle aynıdır.
-  Aynalanmamış etiket katmanı aynı noktayı `W − x` konumuna yazar. İki kasıtlı hata (aynalı çizim, yanlış bölge
-  rengi) eklendiğinde bu testlerin başarısız olduğu ayrıca doğrulanmıştır.
-- **Kafa pozu:** Bilinen Euler açılarından üretilen matrislerden yaw/pitch/roll ve işaret yönleri geri bulunur.
-  3D konumun göz merkezlerinin orta noktası, ölçeğin d₃D / 6,3 cm olduğu ve yüz yaklaşınca ölçeğin oransal
-  büyüdüğü doğrulanır.
-- **Gizlilik:** Ağ erişimi yalnızca `src/api/client.js` üzerinden yapılır; diğer kaynak dosyalarda ağ çağrısı yoktur.
+## 14. Özellik çıkarımı
 
-Sonradan eklenen test grupları:
+Özellikler, canlı sistemle aynı MediaPipe yüz noktalarından hesaplanır (Python: `ml/face_features.py`,
+JS: `src/core/faceShapeFeatures.js`; iki uygulama testle birebir eşlenir):
+- **A (5):** L (uzunluk/elmacık), F (alın), J (çene), C (çene ucu), A (çene köşesi açısı) — geometrik algoritmanın
+  kullandığı ölçümler.
+- **B (+6):** şakak, dış göz köşeleri, çene ortası genişlikleri; çene, alın ve alt yüz yükseklikleri.
+- **C (+10):** yüz kenar çizgisinin (36 nokta) göz hattı yatay olacak şekilde döndürülüp 10 yükseklik seviyesinde
+  ölçülen genişliği (`w05`…`w95`).
+Tüm uzunluklar elmacık genişliğine bölünür (ölçekten bağımsız); en etkili özellikler permütasyon önemine göre
+L, A, C, w05 ve w35'tir.
 
-| Alan | Dosyalar (test sayısı) |
-|---|---|
-| Backend entegrasyonu ve hesap arayüzü (frontend) | backendIntegration (14), accountUi (22) |
-| SVM özellikleri, istek politikası, istemci | mlFeatures (13), mlPredictor (7), mlPanels (13) |
-| Backend: katalog, yorum, kurallar, sağlık, şema | glasses_api (5), reviews_api (39), recommendation_rules_api (2), health (4), database (12), frontend_parity (3) |
-| Backend: hesaplar ve admin | auth (23), profile_favorites (5), admin_api (42) |
-| Backend: SVM servisi | ml_svm (22), ml_api (23) |
+**21 özelliğin tam listesi** (uzunluklar elmacık genişliğine, 234↔454, bölünmüştür):
 
-SVM testlerinde doğrulananlar:
-- 21 özelliğin JS hesabı, Python eğitim koduyla aynıdır (kanonik yüz ağı, iki çözünürlük ve roll, 1e-9);
-  ayrıca 300 gerçek veri seti görüntüsünde en büyük fark 5,7e-14'tür (`ml/parity_check.py`).
-- Özellik sırası JS, model manifest'i ve akademik panel verisinde aynıdır.
-- API'nin tahminleri, eğitimdeki scikit-learn modelinin 60 referans girdideki etiket ve ikili karar değerleriyle
-  aynıdır; dışa aktarım sırasında 4 846 görüntünün tamamında etiket farkı 0, en büyük karar farkı 3,5e-11'dir.
-- Geçersiz girdiler: eksik/fazla özellik, aralık dışı değer, sayı olmayan değer, NaN/Infinity, bilinmeyen alan,
-  liste hâlinde (sırası belirsiz) gönderim → 422; hatalar gönderilen değeri geri yansıtmaz.
-- Eksik model, bozuk dosya (SHA-256 uyuşmazlığı), manifest ile özellik sırası uyuşmazlığı → model devre dışı,
-  `/predict` 503, uygulamanın geri kalanı çalışır. Sürüm uyuşmazlığı → 409.
-- İstemci: bağlantı hatası, 503, 409; sırası bozulan ve önceki döneme ait yanıtların atılması; iptal; gerçek
-  gecikme ölçümü. Hız sınırı (429) ve başka kökenden yazma isteği (403).
-- Özellikler veri tabanına yazılmaz ve günlüğe düşmez.
-
-### 12.2 Sentetik filtre benchmark'ı [Sentetik] (`npm run bench:filter`)
-
-Girdiler yapaydır: σ = 1 px beyaz gürültü, 120 px (1 IPD) ani sıçrama ve 360 px/s sabit hızlı hareket.
-Bu girdiler gerçek kamera gürültüsünü temsil etmeyebilir.
-
-| Durum | 15 FPS | 30 FPS | 60 FPS |
+| # | Özellik | Tanım | Set |
 |---|---|---|---|
-| Sabit yüz, kareden kareye titreme azalması | %76,0 | %86,4 | %92,2 |
-| Ani sıçramada %90'a ulaşma süresi | 133 ms | 67 ms | 33 ms |
-| Aynı, β = 0 (düz alçak geçiren) | 467 ms | 433 ms | 383 ms |
-| 360 px/s harekette gecikme | 18,4 ms | 16,1 ms | 13,4 ms |
+| 1 | L | Yüz uzunluğu (10↔152) / elmacık genişliği | A |
+| 2 | F | Alın genişliği (54↔284) / elmacık | A |
+| 3 | J | Çene köşeleri genişliği (172↔397) / elmacık | A |
+| 4 | C | Çene ucu genişliği (149↔378) / elmacık | A |
+| 5 | A | Çene köşesi açısı 234–172–152 (iki yanın ortalaması, derece) | A |
+| 6 | temple | Şakak genişliği (21↔251) / elmacık | B |
+| 7 | eye_outer | Dış göz köşeleri arası (33↔263) / elmacık | B |
+| 8 | mid_jaw | Çene köşesi ile ucu arası genişlik (136↔365) / elmacık | B |
+| 9 | chin_height | Çene köşeleri hattının ortasından çene ucuna (152) / yüz uzunluğu | B |
+| 10 | forehead_height | Alın üstünden (10) kaş hattı ortasına / yüz uzunluğu | B |
+| 11 | lower_face | Burun altından (2) çene ucuna (152) / yüz uzunluğu | B |
+| 12–21 | w05 … w95 | Yüz kenar çizgisinin alın üstü %0 → çene ucu %100 arasında %5, %15, …, %95 yüksekliklerdeki genişliği | C |
 
-Sentetik sonuç, hız terimi (β) sayesinde düz alçak geçiren filtreye göre gecikmenin büyük ölçüde azaldığını
-gösterir. Gerçek kamera sonuçları (Bölüm 13.4) ayrıca ve farklı biçimde değerlendirilmelidir.
+Profil özellikleri için yüz ovalinin 36 noktası göz hattı yatay olacak şekilde döndürülür; her seviyede sol ve sağ
+kenarın kesişimi doğrusal enterpolasyonla bulunur. Böylece baş eğikliği (roll) profili etkilemez (testle
+doğrulanmıştır). Tüm özellikler ölçekten bağımsızdır; bu nedenle kameraya uzaklık sonucu doğrudan değiştirmez.
 
-### 12.3 Gerçek kamera ile işlevsel kontroller [Gerçek gözlem, nitel]
+## 15. Random Forest ve SVM modelleri
 
-Her geliştirme aşamasının sonunda kullanıcı gerçek kamerayla kontrol listeleri uygulamıştır. Doğrulanan
-işlevler:
-- kamera başlatma/durdurma ve izin hataları;
-- 478 noktanın ve renkli bölgelerin yüzle hizası;
-- baş hareketlerinin izlenmesi;
-- 2D ve 3D yerleştirme;
-- occlusion;
-- ham/filtreli karşılaştırma;
-- yüz şekli kabul koşulları ve ağız histerezisi;
-- ekran görüntüsü.
+### 15.1 Random Forest [Teorik]
 
-Bu kontroller nitel gözlemdir; sayısal bir doğruluk ölçüsü değildir.
+Random Forest [17], çok sayıda karar ağacının oylamasıyla sınıflandırma yapar. Her ağaç eğitim verisinin
+önyükleme (bootstrap) örneğiyle ve her düğümde rastgele seçilen özellik alt kümesiyle büyütülür; bu iki rastgelelik
+ağaçlar arasındaki ilişkiyi azaltır ve tek bir ağaca göre varyansı düşürür. Tahmin, ağaçların çoğunluk oyudur.
+Ölçeklemeye ihtiyaç duymaz ve özellik önemi (safsızlık azalması) verir. Bu çalışmada 300 ağaç kullanılmış;
+`max_depth` {∞, 10}, `min_samples_leaf` {1, 5, 15} ve `max_features` {√n, 0,5} üzerinde arama yapılmıştır.
 
-## 13. Performans karşılaştırmaları [Gerçek ölçüm]
+### 15.2 Destek vektör makinesi ve RBF çekirdeği [Teorik]
 
-### 13.1 Ortam ve yöntem
+SVM [18], iki sınıfı ayıran ve en yakın örneklere (destek vektörleri) uzaklığı, yani **marjı** en büyük olan
+hiperdüzlemi bulur. Yumuşak marjlı biçimde C parametresi, marj genişliği ile eğitim hatası arasındaki dengeyi
+ayarlar (büyük C → eğitim örneklerine daha sıkı uyum). Doğrusal olarak ayrılamayan veriler için örnekler bir
+**çekirdek** fonksiyonuyla dolaylı olarak daha yüksek boyutlu bir uzaya taşınır. RBF (Gauss) çekirdeği:
+
+```
+K(x, x′) = exp(−γ · ‖x − x′‖²)
+```
+
+γ, bir destek vektörünün etki alanının genişliğini belirler (büyük γ → daha yerel, daha karmaşık sınır).
+Karar fonksiyonu f(x) = Σᵢ αᵢ yᵢ K(xᵢ, x) + b biçimindedir; yalnızca destek vektörleri (αᵢ > 0) katkı yapar.
+
+**Çok sınıflı sınıflandırma.** libsvm [19] (scikit-learn `SVC`) bire-bir (one-vs-one) yöntemini kullanır: 5 sınıf
+için 10 ikili SVM eğitilir; her biri bir oy verir ve en çok oy alan sınıf seçilir (eşitlikte sıradaki ilk sınıf).
+Bu nedenle arayüzde olasılık yerine "4/4" biçiminde oy sayısı gösterilir.
+
+**Ölçekleme.** RBF uzaklığa dayandığı için özellikler `StandardScaler` ile (eğitim ortalaması 0, standart sapma 1)
+ölçeklenir. Açı (A, ~130°) ile oranlar (~0,8) aynı ölçeğe gelmezse uzaklığa açı egemen olurdu. Ölçekleme
+parametreleri yalnızca eğitim verisinden öğrenilir ve modelle birlikte dışa aktarılır.
+
+**Arama ızgarası:** C ∈ {0,3; 1; 3; 10; 30}, γ ∈ {0,25; 0,5; 1; 2; 4} / özellik sayısı (25 kombinasyon).
+
+### 15.3 Seçilen model
+
+Model seçimi yalnızca geliştirme kümesindeki iç içe çapraz doğrulama makro F1'ine göre yapılmıştır:
+**SVM (RBF) + 21 özellik**, C = 30, γ = 0,25/21 ≈ 0,0119, 2 508 destek vektörü. C ızgaranın üst sınırında
+seçilmiştir; test sonucu görüldükten sonra ızgara genişletilmemiştir (bu, testi seçim sürecine sızdırmamak
+içindir).
+
+### 15.4 Neden SVM?
+
+- Geliştirme kümesinde her üç özellik setinde de RF'den daha yüksek CV makro F1 verdi (0,691'e karşı 0,649).
+- Nihai testte fark istatistiksel olarak anlamlıdır (McNemar p ≈ 0,007).
+- Model küçüktür (≈ 1,1 MB JSON) ve tahmin, ek kütüphane olmadan saf Python ile uygulanabilir; sunucuda tek tahmin
+  ≈ 5 ms sürer.
+- Az sayıda (21), ölçeklenmiş, sürekli özellikte RBF SVM güçlü ve yerleşik bir yöntemdir.
+
+## 16. Deneysel yöntem
+
+İç içe, gruplu ve tabakalı çapraz doğrulama (dış 5 kat performans, iç 3 kat hiperparametre). Ölçekleme ve arama
+`Pipeline` içindedir. Model seçimi yalnızca geliştirme kümesindeki CV makro F1'e göre yapıldı; nihai test bir kez
+kullanıldı. Geometrik algoritma eğitilmeden, değiştirilmeden aynı test kümesinde çalıştırıldı; ürettiği "elmas"
+tahminleri yanlış sayılır (testte hiç elmas tahmini yapmadı).
+
+**Ek ayrıntılar**
+- **Ayrım:** `StratifiedGroupKFold` ile sınıf dengesi korunarak, hizalanmış nokta RMS ≤ 0,0065 olan görüntüler
+  aynı grupta tutularak yapılmıştır; geliştirme ile test arasında ortak grup sayısı 0'dır (kodda `assert`).
+- **Ölçütler:** Doğruluk (accuracy) ve makro F1. Makro F1, her sınıfın F1 değerinin (kesinlik ve duyarlılığın
+  harmonik ortalaması) basit ortalamasıdır; her sınıfa eşit ağırlık verir.
+- **Güven aralıkları:** Test ölçütleri için %95 GA, grup düzeyinde 2 000 önyükleme (bootstrap) ile [21].
+- **Anlamlılık:** Aynı test örneklerinde iki yöntemin hataları kesin McNemar testiyle karşılaştırılmıştır [20].
+- **Özellik önemi:** Permütasyon önemi (bir özellik karıştırıldığında makro F1'deki düşüş), CV dış katlarında.
+- **Tekrarlanabilirlik:** seed 13; iki ayrı çalıştırma aynı sonucu vermiştir. Ortam: MacBook Air M2 (8 çekirdek CPU,
+  16 GB), Python 3.13, scikit-learn 1.9.1 [16]; toplam süre 441 s.
+- **Geometrik algoritmanın değerlendirilmesi:** Eğitilmeden, değiştirilmeden çalıştırılmıştır. Ürettiği "elmas"
+  tahminleri yanlış sayılır; tek fotoğrafla değerlendirildiği için tasarlandığı çok kareli koşuldan daha zor bir
+  koşuldadır.
+
+## 17. Model karşılaştırmaları
+
+Nihai test (969 görüntü, tek fotoğraf), MacBook Air M2:
+
+| Yöntem | CV makro F1 | Test doğruluk | Test makro F1 (%95 GA) | Kalite kapılı alt küme F1 (297) |
+|---|---|---|---|---|
+| Geometrik (mevcut) | 0,382 | 0,465 | 0,415 [0,386–0,440] | 0,386 |
+| Random Forest · A (5) | 0,584 | 0,609 | 0,602 [0,569–0,632] | 0,559 |
+| SVM · A (5) | 0,603 | 0,616 | 0,609 [0,581–0,638] | 0,569 |
+| Random Forest · B (11) | 0,635 | 0,656 | 0,653 [0,623–0,681] | 0,624 |
+| SVM · B (11) | 0,673 | 0,700 | 0,696 [0,666–0,724] | 0,642 |
+| Random Forest · C (21) | 0,649 | 0,675 | 0,672 [0,643–0,701] | 0,613 |
+| **SVM · C (21)** | **0,691** | **0,709** | **0,705 [0,675–0,732]** | **0,663** |
+
+- Seçilen SVM'in sınıf bazlı F1 değerleri: kalp 0,624 · uzun 0,877 · oval 0,536 · yuvarlak 0,707 · kare 0,779.
+  En sık karışma oval ↔ kalp arasındadır (karışıklık matrisleri: `ml/results/figures/02*`).
+- McNemar: SVM ile geometrik arasında p ≈ 1e-33; SVM ile RF (21 özellik) arasında p ≈ 0,007.
+- Süreler: SVM tek tahmin ≈ 0,26 ms (scikit-learn), RF ≈ 6,5 ms; tüm deney ≈ 7,4 dk.
+- SVM'in C değeri arama ızgarasının üst sınırında (30) seçilmiştir; test sonucu görüldükten sonra ızgara
+  genişletilmemiştir.
+
+**Yorum:** Öğrenilen modeller, aynı veri setinin etiketleriyle geometrik prototiplerden belirgin biçimde daha
+uyumludur. Bu sonuç %70,9'luk bir gerçek dünya doğruluğu **olarak yorumlanmamalıdır**: etiketler gürültülüdür,
+kitle dardır, kişi bazlı sızıntı olasıdır ve değerlendirme tek fotoğrafla yapılmıştır.
+
+![Model karşılaştırması](../ml/results/figures/01_model_karsilastirma.png)
+
+*Şekil 3. Yöntemlerin CV ve test makro F1 değerleri (güven aralıklarıyla).*
+
+![Karışıklık matrisi — geometrik](../ml/results/figures/02a_karisiklik_geometrik.png)
+![Karışıklık matrisi — Random Forest](../ml/results/figures/02b_karisiklik_rf.png)
+![Karışıklık matrisi — SVM](../ml/results/figures/02c_karisiklik_svm.png)
+
+*Şekil 4. Nihai test karışıklık matrisleri (satır: veri seti etiketi, sütun: tahmin). Geometrik yöntemde elmas
+ayrı bir sütundur. Köşegen doğru sınıflanan örneklerdir; köşegen dışı hücreler hangi sınıfların karıştığını
+gösterir. SVM'de en büyük karışma kalp ↔ oval arasındadır; geometrik yöntem kalp yüzlerin büyük kısmını oval
+olarak sınıflar.*
+
+![Sınıf bazlı F1](../ml/results/figures/03_sinif_bazli_f1.png)
+
+*Şekil 5. Sınıf bazlı F1.*
+
+![Özellik önemi](../ml/results/figures/04_ozellik_onemi.png)
+
+*Şekil 6. SVM permütasyon önemi: L, A ve C en etkili özelliklerdir.*
+
+![Kalite kapıları alt kümesi](../ml/results/figures/06_kalite_kapilari.png)
+
+*Şekil 7. Canlı sistemin kalite kapılarından geçebilecek test görüntüleri (297/969) üzerindeki sonuçlar.*
+
+## 18. Performans sonuçları
+
+### 18.1 Ortam ve yöntem
 
 | Özellik | Değer |
 |---|---|
-| Cihaz | Tek bir Mac bilgisayar (model bilgisi ölçüm dosyalarında yok; rapora eklenecek) |
+| Cihaz | Geliştirmede kullanılan MacBook Air M2 (cihaz modeli ölçüm dosyalarına kaydedilmemiştir) |
 | Tarayıcı | Chrome 156 |
 | MediaPipe çıkarımı | GPU (WebGL) |
 | Kamera | 1280×720, 30 FPS |
@@ -561,7 +709,7 @@ Bu verilerden ortalama, p95, titreme (ardışık karelerde göz orta noktası ye
 - Senaryolar ardışık çalıştırıldığından ortam koşulları (ışık, kullanıcının duruşu) tekrarlar arasında
   değişebilir.
 
-### 13.2 Kare hızı ve kare işleme süresi
+### 18.2 Kare hızı ve kare işleme süresi
 
 Değerler üç tekrarın ortalamasıdır; köşeli parantez içinde en küçük–en büyük değer verilmiştir.
 
@@ -575,7 +723,7 @@ Değerler üç tekrarın ortalamasıdır; köşeli parantez içinde en küçük�
 | S6 2D, filtre açık, hareketli baş | 29,94 [29,85–30,00] | 17,01 [16,68–17,47] | 22,47 [22,01–22,80] | 41,5 [34,4–46,0] | 87,3 [75,3–100] |
 | S7 2D, filtre kapalı, hareketli baş | 29,98 [29,95–30,00] | 17,18 [16,48–17,63] | 22,20 [20,50–24,10] | 42,9 [39,0–50,0] | 92,7 [78,0–100] |
 
-### 13.3 Aşama süreleri (ortalama, ms)
+### 18.3 Aşama süreleri (ortalama, ms)
 
 | Senaryo | Tespit | Yerleştirme | Çizim | 3D çizim | Algoritma | Yüz şekli |
 |---|---|---|---|---|---|---|
@@ -590,7 +738,7 @@ Değerler üç tekrarın ortalamasıdır; köşeli parantez içinde en küçük�
 p95 değerleri: Tespit 19,9–21,9 ms; Algoritma 0,3 ms (varsayılan) ve 0,7 ms (tüm katmanlar); 3D çizim
 0,43 ms; Yüz şekli 2,2–2,9 ms. Tablonun tamamı ölçüm betiğinin çıktısındadır.
 
-### 13.4 Bulgular ve yorum
+### 18.4 Bulgular ve yorum
 
 1. **Gerçek zamanlılık.** Tüm senaryolarda ortalama FPS kamera sınırına (≈30) eşittir. Ortalama kare süresi
    (16,6–17,3 ms) ve p95 kare süresi (20,7–22,5 ms), 30 FPS'in kare bütçesi olan 33,3 ms'nin altındadır.
@@ -608,7 +756,7 @@ p95 değerleri: Tespit 19,9–21,9 ms; Algoritma 0,3 ms (varsayılan) ve 0,7 ms 
 6. **Kare aralığı p95.** Değerin 34–50 ms aralığında olması, kayıtların bir kısmında ara sıra bir kamera
    karesinin atlandığını (≈50 ms = iki kare aralığı) gösterir. Ortalama FPS'e etkisi %0,5'ten küçüktür.
 
-### 13.5 Stabilizasyon: gerçek kamera sonuçları
+### 18.5 Stabilizasyon: gerçek kamera sonuçları
 
 Titreme, filtre açıkken aynı kayıtta hem ham hem filtreli dizi üzerinden ölçülür. Bu nedenle "azalma" değeri
 aynı karelerin ham ve filtreli hâllerinin karşılaştırmasıdır.
@@ -652,102 +800,38 @@ kanıtlanmamıştır.** Gecikme değerleri yalnızca büyüklük mertebesi olara
 değerlendirilmelidir. Hareketli başta "titreme azalması" (%1,7–7,9) gerçek hareketi de içerdiğinden titreme
 ölçüsü olarak yorumlanmamalıdır.
 
-## 14. Backend, PostgreSQL, kullanıcılar ve admin (Aşama 9–11)
+### 18.6 Makine öğrenmesi süreleri [Gerçek ölçüm]
 
-### 14.1 API ve katmanlar
+| Yöntem | Tek eğitim (s) | 1 000 örnek tahmini (ms) | Tek örnek (ms) |
+|---|---|---|---|
+| Geometrik | — | 10,4 | 0,010 |
+| Random Forest · 21 özellik | 4,28 | 30,2 | 6,5 |
+| SVM · 21 özellik | 0,22 | 110,1 | 0,26 |
+
+![Süreler](../ml/results/figures/05_sureler.png)
+
+*Şekil 8. Eğitim ve tahmin süreleri (scikit-learn, M2 CPU).*
+
+**Canlı sistemdeki SVM gecikmesi [Gerçek ölçüm, kamerasız]:** Tarayıcıdan Vite proxy üzerinden yerel backend'e 40
+ardışık tahmin isteği: medyan 7,2 ms, p95 9,1 ms, en fazla 13,1 ms. Sunucuda model yükleme ≈ 18 ms, tek tahmin
+≈ 5 ms (saf Python). İstekler en az 2 sn arayla ve kare döngüsünü beklemeden gönderildiği için kare hızını
+etkilemesi beklenmez; **SVM modu açıkken gerçek kamerayla FPS bu raporda ölçülmemiştir** (kontrol listesi:
+`docs/asama14-kamera-kontrol.md`).
+
+## 19. FastAPI ve PostgreSQL mimarisi
 
 FastAPI uygulaması (`backend/app/main.py`) yönlendiricilere ayrılmıştır: katalog ve öneri kuralları, puan/yorum,
 kimlik doğrulama, profil/favoriler, admin ve SVM. İstek gövdeleri Pydantic şemalarıyla doğrulanır; bilinmeyen
 alanlar reddedilir, 8 KB üzeri gövdeler kabul edilmez. Veri tabanı hataları ayrıntı sızdırmadan 503 döner.
 Frontend `/api` isteklerini Vite proxy ile aynı kökenden gönderir; CORS gerekmez.
 
-### 14.2 Veri tabanı şeması (PostgreSQL 16, Alembic 0001–0002)
+**Neden FastAPI?** Python tabanlı olduğu için makine öğrenmesi kodu ile aynı dilde çalışır; istek ve yanıt
+şemaları Pydantic ile tanımlanıp otomatik doğrulanır ve belgelenir (Swagger, `/docs`) [22].
 
-| Tablo | Temel sütunlar | İlişki / kısıt |
-|---|---|---|
-| `glasses` | slug (benzersiz), name, description, image_path, modes[], anchors/lens/rim/traits (JSONB), bridge, sort_order, is_active | gözlükler silinmez, pasife alınır |
-| `reviews` | glasses_id, user_id, rating (1–5), comment (≤ 1000), created_at, updated_at | → glasses (CASCADE), → users (SET NULL); kullanıcı başına gözlükte bir değerlendirme |
-| `recommendation_rules` | key, weight, face_descriptor, formüller ve açıklama metinleri | `src/core/recommendations.js` ile birebir (testle denetlenir) |
-| `users` | email (benzersiz), display_name, password_hash (scrypt), role (user/admin), is_active, last_login_at | — |
-| `user_sessions` | user_id, token_hash (SHA-256, benzersiz), expires_at | → users (CASCADE) |
-| `favorites` | (user_id, glasses_id) birincil anahtar | → users, → glasses (CASCADE) |
-
-Yüz verisi, görüntü ya da SVM özellikleri için tablo **yoktur**.
-
-### 14.3 Kullanıcılar ve güvenlik
-
-- Roller: misafir (kamera, deneme, analiz, öneri, yorum okuma), `user` (puan/yorum, favoriler, profil), `admin`
-  (istatistikler, katalog yönetimi, kullanıcıları pasife alma, yorum denetimi). Admin yalnızca sunucuda
-  çalıştırılan bir komutla oluşturulur; kayıt formu her zaman `user` verir.
-- Parola: scrypt (N = 2¹⁷, r = 8, p = 1), kullanıcı başına tuz, sabit zamanlı karşılaştırma.
-- Oturum: 256 bit rastgele anahtar, `HttpOnly` + `SameSite=Strict` çerez; veri tabanında yalnızca SHA-256 özeti.
-- CSRF: yazma isteklerinde Origin denetimi. Giriş, yorum ve SVM uçlarında IP başına hız sınırı (yalnızca bellekte).
-- Rol arayüzde yalnızca görünümü değiştirir; her admin isteği sunucuda yeniden denetlenir.
-
-## 15. Makine öğrenmesi ile yüz şekli sınıflandırması (Aşama 12–14)
-
-Ayrıntılı deney raporu: `ml/results/RAPOR.md`; şekiller: `ml/results/figures/`.
-
-### 15.1 Veri seti ve temizleme [Veri seti etiket uyumu]
-
-- **Kaynak:** Herkese açık "Face Shape Dataset" (niten19; 5 sınıf: kalp, uzun, oval, yuvarlak, kare; sınıf başına
-  1 000 görüntü). Veri seti ve yüz görüntüleri depoya eklenmemiştir.
-- **Temizleme:** 5 000 ham görüntü → 2 okunamayan, etiketi çelişen kopya gruplarındaki 20 görüntü ve 132 kopya
-  atıldı → **4 846 temiz görüntü**. Kopyalar algısal özet (dHash) + yüz noktası benzerliğiyle doğrulandı.
-- **Ayrım:** `StratifiedGroupKFold` (seed 13) ile 3 877 geliştirme / 969 nihai test. Hizalanmış nokta RMS ≤ 0,0065
-  olan görüntüler aynı gruba kondu (4 753 grup); bir grup hem eğitim hem testte bulunmaz.
-- **Etiket gürültüsü:** Etiketleme yöntemi belgelenmemiştir; aynı fotoğrafın farklı sınıflarla etiketlendiği
-  durumlar bulundu. Etiketler "doğru yüz şekli" değil, veri setini hazırlayanların yargısıdır.
-- **Kişi bazlı sızıntı:** Kimlik bilgisi yoktur, yüz tanıma kullanılmadı. Aynı ünlünün farklı fotoğrafları hem
-  eğitimde hem testte olabilir; sonuçlar bu nedenle iyimser olabilir.
-- **Kapsam:** Veri seti yalnızca kadın ünlülerden oluşur (makyaj, stüdyo ışığı, profesyonel kamera). Erkekler,
-  farklı yaş grupları ve web kamerası görüntüleri için genellenebilirlik ölçülmemiştir. Elmas sınıfı yoktur.
-
-### 15.2 Özellikler
-
-Özellikler, canlı sistemle aynı MediaPipe yüz noktalarından hesaplanır (Python: `ml/face_features.py`,
-JS: `src/core/faceShapeFeatures.js`; iki uygulama testle birebir eşlenir):
-- **A (5):** L (uzunluk/elmacık), F (alın), J (çene), C (çene ucu), A (çene köşesi açısı) — geometrik algoritmanın
-  kullandığı ölçümler.
-- **B (+6):** şakak, dış göz köşeleri, çene ortası genişlikleri; çene, alın ve alt yüz yükseklikleri.
-- **C (+10):** yüz kenar çizgisinin (36 nokta) göz hattı yatay olacak şekilde döndürülüp 10 yükseklik seviyesinde
-  ölçülen genişliği (`w05`…`w95`).
-Tüm uzunluklar elmacık genişliğine bölünür (ölçekten bağımsız); en etkili özellikler permütasyon önemine göre
-L, A, C, w05 ve w35'tir.
-
-### 15.3 Yöntem
-
-İç içe, gruplu ve tabakalı çapraz doğrulama (dış 5 kat performans, iç 3 kat hiperparametre). Ölçekleme ve arama
-`Pipeline` içindedir. Model seçimi yalnızca geliştirme kümesindeki CV makro F1'e göre yapıldı; nihai test bir kez
-kullanıldı. Geometrik algoritma eğitilmeden, değiştirilmeden aynı test kümesinde çalıştırıldı; ürettiği "elmas"
-tahminleri yanlış sayılır (testte hiç elmas tahmini yapmadı).
-
-### 15.4 Sonuçlar [Veri seti etiket uyumu]
-
-Nihai test (969 görüntü, tek fotoğraf), MacBook Air M2:
-
-| Yöntem | CV makro F1 | Test doğruluk | Test makro F1 (%95 GA) | Kalite kapılı alt küme F1 (297) |
-|---|---|---|---|---|
-| Geometrik (mevcut) | 0,382 | 0,465 | 0,415 [0,386–0,440] | 0,386 |
-| Random Forest · A (5) | 0,584 | 0,609 | 0,602 [0,569–0,632] | 0,559 |
-| SVM · A (5) | 0,603 | 0,616 | 0,609 [0,581–0,638] | 0,569 |
-| Random Forest · B (11) | 0,635 | 0,656 | 0,653 [0,623–0,681] | 0,624 |
-| SVM · B (11) | 0,673 | 0,700 | 0,696 [0,666–0,724] | 0,642 |
-| Random Forest · C (21) | 0,649 | 0,675 | 0,672 [0,643–0,701] | 0,613 |
-| **SVM · C (21)** | **0,691** | **0,709** | **0,705 [0,675–0,732]** | **0,663** |
-
-- Seçilen SVM'in sınıf bazlı F1 değerleri: kalp 0,624 · uzun 0,877 · oval 0,536 · yuvarlak 0,707 · kare 0,779.
-  En sık karışma oval ↔ kalp arasındadır (karışıklık matrisleri: `ml/results/figures/02*`).
-- McNemar: SVM ile geometrik arasında p ≈ 1e-33; SVM ile RF (21 özellik) arasında p ≈ 0,007.
-- Süreler: SVM tek tahmin ≈ 0,26 ms (scikit-learn), RF ≈ 6,5 ms; tüm deney ≈ 7,4 dk.
-- SVM'in C değeri arama ızgarasının üst sınırında (30) seçilmiştir; test sonucu görüldükten sonra ızgara
-  genişletilmemiştir.
-
-**Yorum:** Öğrenilen modeller, aynı veri setinin etiketleriyle geometrik prototiplerden belirgin biçimde daha
-uyumludur. Bu sonuç %70,9'luk bir gerçek dünya doğruluğu **olarak yorumlanmamalıdır**: etiketler gürültülüdür,
-kitle dardır, kişi bazlı sızıntı olasıdır ve değerlendirme tek fotoğrafla yapılmıştır.
-
-### 15.5 Canlı sisteme entegrasyon (Aşama 14)
+**Neden PostgreSQL?** Kullanıcılar, oturumlar, favoriler ve yorumlar ilişkisel ve tutarlılık gerektiren verilerdir
+(yabancı anahtarlar, benzersizlik, kısmi indeks, işlem bütünlüğü). PostgreSQL ayrıca gözlük çizim parametrelerini
+JSONB, modları dizi olarak tutabilir [23]. Şema değişiklikleri Alembic göçleriyle sürümlenir; erişim SQLAlchemy ORM
+ile parametreli sorgularla yapılır [24].
 
 **Model dağıtımı.** Eğitilmiş scikit-learn modeli pickle yerine JSON'a aktarılır (`ml/export_model.py`):
 StandardScaler parametreleri, 2 508 destek vektörü, ikili katsayılar ve kesişimler (≈ 1,1 MB). Backend libsvm'in
@@ -779,7 +863,242 @@ ardışık tahmin: medyan 7,2 ms, p95 9,1 ms, en fazla 13,1 ms. Sunucuda model y
 (saf Python). İstekler en az 2 sn arayla gönderildiğinden kare döngüsünü etkilemez. Gerçek kamera ile SVM
 modundaki FPS ve canlı sınıflandırma davranışı bu raporda ölçülmemiştir (kullanıcı kontrol listesi: README).
 
-## 16. Sınırlamalar ve gelecek çalışmalar
+## 20. Veri tabanı şeması
+
+![ER diyagramı](diyagramlar/er.svg)
+
+*Şekil 9. Veri tabanı ER diyagramı.*
+
+| Tablo | Temel sütunlar | İlişki / kısıt |
+|---|---|---|
+| `glasses` | slug (benzersiz), name, description, image_path, modes[], anchors/lens/rim/traits (JSONB), bridge, sort_order, is_active | gözlükler silinmez, pasife alınır |
+| `reviews` | glasses_id, user_id, rating (1–5), comment (≤ 1000), created_at, updated_at | → glasses (CASCADE), → users (SET NULL); kullanıcı başına gözlükte bir değerlendirme |
+| `recommendation_rules` | key, weight, face_descriptor, formüller ve açıklama metinleri | `src/core/recommendations.js` ile birebir (testle denetlenir) |
+| `users` | email (benzersiz), display_name, password_hash (scrypt), role (user/admin), is_active, last_login_at | — |
+| `user_sessions` | user_id, token_hash (SHA-256, benzersiz), expires_at | → users (CASCADE) |
+| `favorites` | (user_id, glasses_id) birincil anahtar | → users, → glasses (CASCADE) |
+
+Yüz verisi, görüntü ya da SVM özellikleri için tablo **yoktur**.
+
+## 21. Kullanıcı ve admin sistemi
+
+- Roller: misafir (kamera, deneme, analiz, öneri, yorum okuma), `user` (puan/yorum, favoriler, profil), `admin`
+  (istatistikler, katalog yönetimi, kullanıcıları pasife alma, yorum denetimi). Admin yalnızca sunucuda
+  çalıştırılan bir komutla oluşturulur; kayıt formu her zaman `user` verir.
+- Parola: scrypt (N = 2¹⁷, r = 8, p = 1), kullanıcı başına tuz, sabit zamanlı karşılaştırma.
+- Oturum: 256 bit rastgele anahtar, `HttpOnly` + `SameSite=Strict` çerez; veri tabanında yalnızca SHA-256 özeti.
+- CSRF: yazma isteklerinde Origin denetimi. Giriş, yorum ve SVM uçlarında IP başına hız sınırı (yalnızca bellekte).
+- Rol arayüzde yalnızca görünümü değiştirir; her admin isteği sunucuda yeniden denetlenir.
+
+**Arayüz:** Misafirler kamera, deneme, analiz ve önerileri girişsiz kullanır. Kullanıcılar başlıktaki
+**Giriş yap** ile kayıt olur/giriş yapar; değerlendirme yazar, kendi yorumunu düzenler/siler, favori ekler ve
+profil sayfasında (`#/profil`) bunları görür. Admin paneli (`#/admin`) genel bakış, katalog (ekle / düzenle /
+pasife al), kullanıcılar (arama, pasife alma) ve yorum denetimi sekmelerinden oluşur (Bölüm 24). İlk admin hesabı
+yalnızca sunucuda çalıştırılan komutla oluşturulur:
+
+```bash
+cd backend && .venv/bin/python -m app.create_admin --email <e-posta> --name "<ad>"   # parola gizli sorulur
+```
+
+## 22. Test sonuçları
+
+### 22.1 Otomatik testler [Sentetik]
+
+`npm test` ile ilk sürümde 23 dosyada **312 test** çalışıyordu (31.10.2026). Son durumda (Aralık 2026)
+28 dosyada **382 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) 12 dosyada **193 test** vardır (toplam 575);
+hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı değişmeden geçer.
+
+| Alan | Dosyalar (test sayısı) |
+|---|---|
+| Kamera ve durum makinesi | camera (5), cameraController (8), facePresence (6) |
+| Landmark ve hizalama | landmarkUtils (4), landmarkOverlay (6), faceContours (2), faceMesh (4), landmarkAlignment (13) |
+| 2D geometri | eyeGeometry (15), glassesRenderer (3) |
+| 3D poz ve model | headPose (17), glassesModel3D (10), occluders (4) |
+| Stabilizasyon | oneEuroFilter (24), stabilizer (10) |
+| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (41; ten kontrolü testleri dahil) |
+| Algoritma Modu | algorithmMode (34) |
+| Ölçüm altyapısı | benchmark (18), perfMonitor (7) |
+| Arayüz ve ekran görüntüsü | ui (18), snapshot (7) |
+
+Öne çıkan doğrulamalar:
+- **Landmark hizalama:** MediaPipe kanonik yüz ağı 6 farklı baş pozuna döndürülüp ölçeklendiğinde, 478 noktanın
+  her biri tam landmark pikseline çizilir. Göz köşesi noktaları gözlüğün kullandığı göz merkezleriyle aynıdır.
+  Aynalanmamış etiket katmanı aynı noktayı `W − x` konumuna yazar. İki kasıtlı hata (aynalı çizim, yanlış bölge
+  rengi) eklendiğinde bu testlerin başarısız olduğu ayrıca doğrulanmıştır.
+- **Kafa pozu:** Bilinen Euler açılarından üretilen matrislerden yaw/pitch/roll ve işaret yönleri geri bulunur.
+  3D konumun göz merkezlerinin orta noktası, ölçeğin d₃D / 6,3 cm olduğu ve yüz yaklaşınca ölçeğin oransal
+  büyüdüğü doğrulanır.
+- **Gizlilik:** Ağ erişimi yalnızca `src/api/client.js` üzerinden yapılır; diğer kaynak dosyalarda ağ çağrısı yoktur.
+
+Sonradan eklenen test grupları:
+
+| Alan | Dosyalar (test sayısı) |
+|---|---|
+| Backend entegrasyonu ve hesap arayüzü (frontend) | backendIntegration (14), accountUi (22) |
+| SVM özellikleri, istek politikası, istemci | mlFeatures (13), mlPredictor (8), mlPanels (13) |
+| Backend: katalog, yorum, kurallar, sağlık, şema | glasses_api (5), reviews_api (39), recommendation_rules_api (2), health (4), database (12), frontend_parity (3) |
+| Backend: hesaplar ve admin | auth (23), profile_favorites (5), admin_api (42) |
+| Backend: SVM servisi | ml_svm (22), ml_api (23) |
+| Backend: güvenlik (SQL enjeksiyonu, XSS, çerez) | security (13) |
+
+SVM testlerinde doğrulananlar:
+- 21 özelliğin JS hesabı, Python eğitim koduyla aynıdır (kanonik yüz ağı, iki çözünürlük ve roll, 1e-9);
+  ayrıca 300 gerçek veri seti görüntüsünde en büyük fark 5,7e-14'tür (`ml/parity_check.py`).
+- Özellik sırası JS, model manifest'i ve akademik panel verisinde aynıdır.
+- API'nin tahminleri, eğitimdeki scikit-learn modelinin 60 referans girdideki etiket ve ikili karar değerleriyle
+  aynıdır; dışa aktarım sırasında 4 846 görüntünün tamamında etiket farkı 0, en büyük karar farkı 3,5e-11'dir.
+- Geçersiz girdiler: eksik/fazla özellik, aralık dışı değer, sayı olmayan değer, NaN/Infinity, bilinmeyen alan,
+  liste hâlinde (sırası belirsiz) gönderim → 422; hatalar gönderilen değeri geri yansıtmaz.
+- Eksik model, bozuk dosya (SHA-256 uyuşmazlığı), manifest ile özellik sırası uyuşmazlığı → model devre dışı,
+  `/predict` 503, uygulamanın geri kalanı çalışır. Sürüm uyuşmazlığı → 409.
+- İstemci: bağlantı hatası, 503, 409; sırası bozulan ve önceki döneme ait yanıtların atılması; iptal; gerçek
+  gecikme ölçümü. Hız sınırı (429) ve başka kökenden yazma isteği (403).
+- Özellikler veri tabanına yazılmaz ve günlüğe düşmez.
+
+### 22.2 Sentetik filtre benchmark'ı [Sentetik] (`npm run bench:filter`)
+
+Girdiler yapaydır: σ = 1 px beyaz gürültü, 120 px (1 IPD) ani sıçrama ve 360 px/s sabit hızlı hareket.
+Bu girdiler gerçek kamera gürültüsünü temsil etmeyebilir.
+
+| Durum | 15 FPS | 30 FPS | 60 FPS |
+|---|---|---|---|
+| Sabit yüz, kareden kareye titreme azalması | %76,0 | %86,4 | %92,2 |
+| Ani sıçramada %90'a ulaşma süresi | 133 ms | 67 ms | 33 ms |
+| Aynı, β = 0 (düz alçak geçiren) | 467 ms | 433 ms | 383 ms |
+| 360 px/s harekette gecikme | 18,4 ms | 16,1 ms | 13,4 ms |
+
+Sentetik sonuç, hız terimi (β) sayesinde düz alçak geçiren filtreye göre gecikmenin büyük ölçüde azaldığını
+gösterir. Gerçek kamera sonuçları (Bölüm 18.4–18.5) ayrıca ve farklı biçimde değerlendirilmelidir.
+
+### 22.3 Gerçek kamera ile işlevsel kontroller [Gerçek gözlem, nitel]
+
+Her geliştirme aşamasının sonunda kullanıcı gerçek kamerayla kontrol listeleri uygulamıştır. Doğrulanan
+işlevler:
+- kamera başlatma/durdurma ve izin hataları;
+- 478 noktanın ve renkli bölgelerin yüzle hizası;
+- baş hareketlerinin izlenmesi;
+- 2D ve 3D yerleştirme;
+- occlusion;
+- ham/filtreli karşılaştırma;
+- yüz şekli kabul koşulları ve ağız histerezisi;
+- ekran görüntüsü.
+
+Bu kontroller nitel gözlemdir; sayısal bir doğruluk ölçüsü değildir.
+
+### 22.4 Tarayıcıda uçtan uca kontroller [Gerçek sistem, kamerasız]
+
+Aralık 2026'da MacBook Air M2 üzerinde, çalışan frontend + backend + PostgreSQL ile yapılmıştır:
+- Yöntem seçimi (Geometrik / SVM / Karşılaştır), model bilgisinin yüklenmesi, gizlilik notu ve SVM sınırlılık metni.
+- Backend kapalıyken: SVM "Sunucuya ulaşılamıyor… Geometrik analiz çalışmaya devam ediyor" ve **Tekrar dene**;
+  katalog yerel kopyadan yüklenir, hesap işlemleri devre dışıdır.
+- 40 ardışık gerçek SVM isteğiyle gecikme ölçümü (Bölüm 18.6).
+- Test veri tabanında örnek kullanıcı ve admin ile: kayıt, giriş/çıkış, değerlendirme yazma, favori ekleme, profil,
+  admin genel bakış / katalog / kullanıcılar / yorumlar ekranları; masaüstü (1440 px) ve mobil (390 px) görünüm.
+  Bu kontrolde bulunan iki arayüz sorunu düzeltilmiştir (dar ekranda admin tablolarının sıkışması, SVM adımındaki
+  yazı boyutu). Ana veri tabanındaki gerçek verilere dokunulmamıştır.
+- Frontend üretim derlemesi (`npm run build`) başarılıdır.
+
+**Yapılamayanlar:** Bu ortamda kamera erişimi olmadığından gerçek kamerayla SVM modundaki FPS, canlı yüz şekli
+sonuçları ve kamera üzerindeki görseller bu kontrollere dahil değildir; kullanıcı kontrol listesi:
+`docs/asama14-kamera-kontrol.md`.
+
+## 23. Güvenlik ve gizlilik
+
+Görüntü işleme tamamen tarayıcıda yapılır. Ekran görüntüsü ve ölçüm sonuçları yalnızca kullanıcının
+bilgisayarına indirilir. Backend eklendikten sonra tüm ağ erişimi tek bir modülden (`src/api/client.js`)
+yapılır; uygulama kodunun geri kalanında doğrudan ağ çağrısı (`fetch(`, `XMLHttpRequest`, `sendBeacon`,
+`WebSocket`) bulunmadığı bir testle denetlenir. Sunucuya giden veriler: katalog/yorum/hesap istekleri ve SVM
+modunda yalnızca 21 geometrik oran. Bu oranlar veri tabanına ve günlüğe yazılmaz (testle denetlenir); şema
+bilinmeyen alanları (ör. `landmarks`) reddeder.
+
+### 23.1 Güvenlik önlemleri ve davranışsal doğrulama
+
+| Risk | Önlem | Doğrulama (otomatik test) |
+|---|---|---|
+| Parola ele geçirme | scrypt (N = 2¹⁷), kullanıcı başına tuz, sabit zamanlı karşılaştırma [25] | test_auth |
+| Oturum çalınması | 256 bit rastgele anahtar, `HttpOnly`, `SameSite=Strict`, `Path=/api`; DB'de yalnızca SHA-256 | test_security (çerez bayrakları) |
+| Yetki aşımı | Her admin isteğinde sunucu tarafı rol denetimi; misafir 401, kullanıcı 403 | test_admin_api |
+| Başkasının yorumu | Sahiplik denetimi; başka kullanıcı 403, misafir 401, admin yalnızca silebilir | test_reviews_api |
+| SQL enjeksiyonu | ORM ile parametreli sorgular, LIKE kaçışlama | test_security: giriş, admin araması, URL yolu |
+| XSS | Yorumlar düz metin; arayüz React ile yazdırır (`innerHTML` yok) | test_security + accountUi (kaçışlanmış çıktı) |
+| CSRF | `SameSite=Strict` + yazma isteklerinde Origin denetimi | test_ml_api, test_auth |
+| Kaba kuvvet / kötüye kullanım | IP başına hız sınırı (giriş, yorum, SVM) | test_auth, test_reviews_api, test_ml_api |
+| Hata sızıntısı | DB hataları ayrıntısız 503; doğrulama hataları girdiyi geri yansıtmaz | test_ml_api |
+| Gizli bilgiler | Parola ve bağlantı bilgisi yalnızca `backend/.env` (Git dışı); depoda yalnızca örnek | Git geçmişi taraması |
+| Model bütünlüğü | JSON biçimi (pickle yok), manifest + SHA-256, sürüm/özellik sırası denetimi | test_ml_svm |
+
+### 23.2 Gizlilik
+
+- Kamera görüntüsü ve 478 yüz noktası tarayıcıdan çıkmaz. SVM modunda sunucuya yalnızca 21 sayı gider; istek
+  gövdesinin yalnızca bu alanları içerdiği istemci testinde, sunucunun başka alanları (ör. `landmarks`) reddettiği
+  backend testinde doğrulanır.
+- Özellikler veri tabanına yazılmaz ve günlüğe düşmez (testte veri tabanı sayıları ve günlük kayıtları denetlenir).
+- Kullanıcıya arayüzde "🔒 … yalnızca 21 geometrik oranın çok kareli medyanı sunucuda işlenir; kaydedilmez ve
+  günlüğe yazılmaz" notu gösterilir.
+- İstek her karede değil, ölçüm hazır ve değiştiğinde (en az 2 sn arayla) gönderilir; gecikmiş ya da sırası
+  değişmiş yanıtlar sıra numarası ve ölçüm dönemiyle ayıklanır.
+- Veri seti, yüz fotoğrafları, eğitim çıktıları, model dosyası ve veri tabanı yedekleri Git dışındadır.
+
+## 24. Uygulama ekran görüntüleri
+
+Aşağıdaki görüntüler uygulamanın gerçek arayüzünden, **test veri tabanındaki** örnek hesaplarla (ana veri tabanına
+dokunulmadan) headless Chrome ile alınmıştır. Bu ortamda kamera olmadığından kamera alanı "Kamera izni verilmedi"
+durumunu gösterir.
+
+> **Eksik görseller:** Gerçek kamera görüntüsü üzerinde 2D/3D gözlük, Algoritma Modu katmanları ve canlı yüz şekli
+> sonucu gösteren ekran görüntüleri bu raporu hazırlayan ortamda alınamamıştır. Bunlar kullanıcı tarafından
+> uygulamanın **📷 Ekran görüntüsü** düğmesiyle alınıp `docs/ekran-goruntuleri/` klasörüne eklenmelidir. Yapay
+> (temsili) kamera görüntüsü üretilmemiştir.
+
+![Ana ekran (misafir): katalog, yüz analizi, değerlendirmeler](ekran-goruntuleri/01-ana-sayfa-misafir.jpg)
+
+*Şekil 10. Ana ekran (misafir): katalog, yüz analizi, değerlendirmeler.*
+
+![Giriş/kayıt penceresi](ekran-goruntuleri/02-giris-penceresi.jpg)
+
+*Şekil 11. Giriş/kayıt penceresi.*
+
+![Yüz analizi — Karşılaştır modu (kamera yokken)](ekran-goruntuleri/03c-yuz-analizi-karsilastir.jpg)
+
+*Şekil 12. Yüz analizi — Karşılaştır modu (kamera yokken).*
+
+![Algoritma Modu paneli: katmanlar, adımlar, SVM adımı](ekran-goruntuleri/03b-algoritma-paneli.jpg)
+
+*Şekil 13. Algoritma Modu paneli: katmanlar, adımlar, SVM adımı.*
+
+![Akademik karşılaştırma paneli (gerçek Aşama 13 sonuçları)](ekran-goruntuleri/03d-akademik-panel.jpg)
+
+*Şekil 14. Akademik karşılaştırma paneli (gerçek Aşama 13 sonuçları).*
+
+![Kullanıcı profili: favoriler ve değerlendirmeler](ekran-goruntuleri/05-profil.jpg)
+
+*Şekil 15. Kullanıcı profili: favoriler ve değerlendirmeler.*
+
+![Admin — genel bakış](ekran-goruntuleri/06-admin-1.jpg)
+
+*Şekil 16. Admin — genel bakış.*
+
+![Admin — katalog yönetimi](ekran-goruntuleri/06-admin-2.jpg)
+
+*Şekil 17. Admin — katalog yönetimi.*
+
+![Admin — kullanıcılar](ekran-goruntuleri/06-admin-3.jpg)
+
+*Şekil 18. Admin — kullanıcılar.*
+
+![Admin — yorum denetimi](ekran-goruntuleri/06-admin-4.jpg)
+
+*Şekil 19. Admin — yorum denetimi.*
+
+![Mobil görünüm (390 px)](ekran-goruntuleri/07-mobil-ana.jpg)
+
+*Şekil 20. Mobil görünüm (390 px).*
+
+![Mobil admin tablosu (yatay kaydırma)](ekran-goruntuleri/09b-mobil-admin-kullanicilar.jpg)
+
+*Şekil 21. Mobil admin tablosu (yatay kaydırma).*
+
+## 25. Sınırlamalar ve gelecek çalışmalar
 
 **Sınırlamalar**
 - **Yüz şekli (geometrik):** Prototip eşikleri elle seçilmiştir; herkese açık veri setinde etiket uyumu düşüktür
@@ -812,7 +1131,7 @@ modundaki FPS ve canlı sınıflandırma davranışı bu raporda ölçülmemişt
 5. Saç ve kulak bölütlemesiyle daha gerçekçi occlusion; ortam ışığına uyarlanmış malzeme.
 6. Öneri sisteminin kullanıcı çalışmasıyla değerlendirilmesi.
 
-## 17. Sonuç
+## 26. Sonuç
 
 Çalışmada tarayıcıda ve tamamen istemci tarafında çalışan bir sanal gözlük deneme sistemi geliştirilmiştir.
 MediaPipe'ın 478 noktalı yüz ağı üzerine şu bileşenler, test edilebilir modüller olarak eklenmiştir:
@@ -833,7 +1152,7 @@ sabit başta küçük olan ham titremeyi yaklaşık %13–30 azaltmıştır. Ver
 Hareketli baştaki filtre davranışı ve yüz şekli sınıflandırmasının gerçek dünyadaki ve canlı kameradaki doğruluğu
 bu çalışmada doğrulanmamıştır; bu konular gelecek çalışma olarak belirtilmiştir.
 
-## Kaynakça
+## 27. Kaynakça
 
 [1] Google AI Edge. *Face landmark detection guide (MediaPipe Face Landmarker).*
 https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker (erişim: 31.10.2026)
@@ -881,18 +1200,47 @@ arXiv:1906.08172, 2019.
 [14] WICG. *HTMLVideoElement.requestVideoFrameCallback()* (Draft Community Group Report).
 https://wicg.github.io/video-rvfc/
 
----
+[15] N. Lama (niten19). *Face Shape Dataset.* Kaggle, CC0 olarak yayımlanmış.
+https://www.kaggle.com/datasets/niten19/face-shape-dataset (erişim: 05.12.2026; birebir aynı arşivin Hugging Face
+kopyası `bkprocovid19/face_shape` kullanılmıştır, SHA-256 `4b0c3f42…d025efe`).
+
+[16] F. Pedregosa et al. "Scikit-learn: Machine Learning in Python." *Journal of Machine Learning Research* 12,
+pp. 2825–2830, 2011.
+
+[17] L. Breiman. "Random Forests." *Machine Learning* 45(1), pp. 5–32, 2001. doi:10.1023/A:1010933404324.
+
+[18] C. Cortes, V. Vapnik. "Support-vector networks." *Machine Learning* 20(3), pp. 273–297, 1995.
+doi:10.1007/BF00994018.
+
+[19] C.-C. Chang, C.-J. Lin. "LIBSVM: A library for support vector machines." *ACM Transactions on Intelligent
+Systems and Technology* 2(3), article 27, 2011. doi:10.1145/1961189.1961199.
+
+[20] Q. McNemar. "Note on the sampling error of the difference between correlated proportions or percentages."
+*Psychometrika* 12(2), pp. 153–157, 1947. doi:10.1007/BF02295996.
+
+[21] B. Efron, R. J. Tibshirani. *An Introduction to the Bootstrap.* Chapman & Hall/CRC, 1993.
+
+[22] FastAPI. *Documentation.* https://fastapi.tiangolo.com/ (erişim: 08.12.2026)
+
+[23] The PostgreSQL Global Development Group. *PostgreSQL 16 Documentation.* https://www.postgresql.org/docs/16/
+(erişim: 08.12.2026)
+
+[24] SQLAlchemy. *SQLAlchemy 2.x Documentation* ve *Alembic Documentation.* https://docs.sqlalchemy.org/ ,
+https://alembic.sqlalchemy.org/ (erişim: 08.12.2026)
+
+[25] C. Percival, S. Josefsson. *The scrypt Password-Based Key Derivation Function.* RFC 7914, IETF, 2016.
+doi:10.17487/RFC7914.
 
 ### Ek A — Tekrar üretilebilirlik
 
 ```bash
 npm install
 npm run model          # MediaPipe model dosyası (WASM dosyaları dev/build öncesi otomatik kopyalanır)
-npm test               # 381 frontend testi
+npm test               # 382 frontend testi
 npm run bench:filter   # sentetik filtre benchmark'ı
 node scripts/summarize-measurements.mjs   # gerçek ölçüm tabloları (docs/olcumler)
 
-cd backend && .venv/bin/pytest            # 180 backend testi (PostgreSQL _test veri tabanı)
+cd backend && .venv/bin/pytest            # 193 backend testi (PostgreSQL _test veri tabanı)
 
 # Makine öğrenmesi (veri seti Git dışında; ayrıntılar ml/README.md)
 D="../veri/niten19/FaceShape Dataset"
