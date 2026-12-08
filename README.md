@@ -24,12 +24,17 @@ Backend: FastAPI + PostgreSQL 16 (SQLAlchemy 2, Alembic, pytest) — ayrıntıla
 - **Hesaplar (Aşama 11):** Kayıt / giriş / çıkış, `user` ve `admin` rolleri, profil, favoriler; kendi
   yorumunu düzenleme ve silme. Misafirler kamera, deneme, yüz analizi ve önerileri girişsiz kullanır.
 - **Admin paneli:** İstatistikler, gözlük ekleme / düzenleme / pasife alma, kullanıcıları pasife alma, yorum denetimi.
+- **SVM yüz şekli (Aşama 14):** Veri setiyle eğitilmiş RBF SVM (21 geometrik özellik). Yüz analizi panelinde
+  **Geometrik / SVM (ML) / Karşılaştır** modları. Görüntü ve yüz noktaları gönderilmez; yalnızca 21 oranın çok
+  kareli medyanı sunucuda işlenir, saklanmaz. Backend kapalıyken geometrik analiz çalışmaya devam eder.
 
 **Belgeler:**
 - [Teknik rapor](docs/teknik-rapor.md)
 - [Ölçüm protokolü](docs/olcum-protokolu.md)
 - [Canlı demo planı](docs/demo-plani.md)
 - [Ham ölçümler](docs/olcumler/)
+- [Aşama 14 gerçek kamera kontrol listesi](docs/asama14-kamera-kontrol.md)
+- [Makine öğrenmesi deney raporu](ml/results/RAPOR.md)
 
 ## Kurulum
 
@@ -53,6 +58,19 @@ kopyalanır. Kurulumdan sonra uygulama internet bağlantısı olmadan da çalı�
 - macOS'ta tarayıcıya ayrıca sistem izni gerekebilir: Sistem Ayarları → Gizlilik ve Güvenlik → Kamera.
 - Kamera başka bir uygulamada (Zoom, FaceTime) açıksa önce oradan kapatın.
 
+### Tüm bileşenleri çalıştırma (frontend + backend + PostgreSQL + SVM)
+
+```bash
+brew services start postgresql@16                  # PostgreSQL 16
+cd backend && .venv/bin/alembic upgrade head        # şema (ilk kurulum: backend/README.md)
+.venv/bin/uvicorn app.main:app --reload             # http://127.0.0.1:8000 (Swagger: /docs)
+npm run dev                                          # başka bir terminalde, proje kökünde
+```
+
+SVM modeli (`backend/models/face_shape_svm.json`) Git'te yoktur; kurulumu ve SHA-256 doğrulaması
+[backend/README.md → Yüz şekli SVM servisi](backend/README.md#yüz-şekli-svm-servisi-aşama-14) bölümündedir. Model
+yoksa SVM modu "kullanılamıyor" der, uygulamanın geri kalanı etkilenmez.
+
 ## Kullanım
 
 1. Sayfa açılınca kamera kendiliğinden başlar. Sağ üstteki **Kamerayı durdur / başlat** düğmesiyle kapatıp
@@ -69,6 +87,8 @@ kopyalanır. Kurulumdan sonra uygulama internet bağlantısı olmadan da çalı�
    model bilgisi. Alttaki çubuk FPS ile tespit, yerleştirme ve çizim sürelerini sürekli gösterir.
 7. **Algoritma Modu** (araç çubuğundaki **Algoritma** kutusu ya da sağdaki **Algoritma Modu** anahtarı) işlem
    adımlarını kamera üzerinde canlı gösterir. Ayrıntılar aşağıda.
+8. **Yüz analizi** panelinin üstünden yöntem seçin: **Geometrik** (varsayılan, tamamen tarayıcıda), **SVM (ML)**
+   ya da **Karşılaştır** (iki sonuç yan yana; önerilerin hangi yönteme göre yapılacağını siz seçersiniz).
 
 ### Ekran görüntüsü ve gizlilik
 
@@ -104,7 +124,8 @@ src/
   styles/      CSS
 tests/         Vitest birim ve arayüz testleri (fixtures/: MediaPipe kanonik yüz ağı)
 backend/      FastAPI + PostgreSQL (app/, alembic/ migration'lar, tests/)
-ml/            Aşama 12–13: yüz şekli veri seti araştırması ve RF/SVM karşılaştırması (Python; veri ve modeller Git dışında)
+ml/            Aşama 12–14: veri seti, RF/SVM eğitimi ve modelin dışa aktarımı (Python; veri ve modeller Git dışında)
+backend/app/ml SVM tahmin servisi (saf Python OvO SVM, manifest + SHA-256 doğrulaması)
 docs/          Teknik rapor, ölçüm protokolü, demo planı, ham ölçümler (olcumler/)
 scripts/       Yardımcı scriptler (model indirme, WASM kopyalama, gözlük PNG üretimi)
 assets/        Gözlük görsellerinin SVG kaynakları (classic-black elle çizildi, diğerleri üretilir)
@@ -231,6 +252,48 @@ Altı model var: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye. Hepsi 
 - Ten kontrolü renk tabanlıdır: tene yakın renkte saç, güçlü renkli ışık veya makyaj yanıltabilir.
 - Kamera lensi (geniş açı, yakın mesafe) yüz oranlarını perspektifle bozabilir. 50 cm civarı mesafe önerilir.
 
+## Yüz şekli: SVM modu (Aşama 14)
+
+Aşama 13'te seçilen model: **RBF SVM, 21 özellik** (C = 30, γ = 0,25/21; sürüm `svm-rbf-21f-v1`).
+
+**İşlem hattı**
+1. Tarayıcıda her karede geometrik tahmincinin kalite kapıları (poz, kadraj, uzaklık, ağız, makul oran, alın)
+   değerlendirilir. Kapılardan geçen karelerde 21 özellik hesaplanır (`src/core/faceShapeFeatures.js`; Python
+   eğitim koduyla birebir aynı formüller).
+2. Son 60 geçerli karenin her özellik için medyanı alınır (en az 30 kare; `src/core/mlFeatureWindow.js`).
+3. İstek **her karede değil**: geometrik ölçüm "hazır" iken, en az 2 sn arayla ve özellikler %1'den fazla
+   değiştiyse gönderilir; hata sonrası 10 sn beklenir. Aynı anda en fazla bir istek vardır.
+4. Her isteğe sıra numarası ve ölçüm dönemi eklenir; sırası bozulan, gecikmiş ya da önceki kişiye ait yanıtlar
+   gösterilmez (`src/core/mlPredictor.js`). Yüz kaybolup tahminci sıfırlanınca eski sonuç silinir.
+5. Sunucu: StandardScaler → RBF SVM, bire-bir oylama (10 ikili karşılaştırma). Sonuç: etiket + her sınıfın
+   kazandığı karşılaştırma sayısı (en fazla 4).
+
+**Arayüzde neler gösterilmez:** Güven yüzdesi (SVM olasılık için kalibre edilmedi); oylar "x/4" olarak gösterilir.
+**Elmas** sınıfı yoktur (veri setinde yok); karşılaştırmada geometrik yöntem "elmas" derse bu açıkça belirtilir.
+
+**Öneriler:** Öneri puanı oranlara dayandığı için SVM modunda tahmin edilen sınıfın tipik oranları (prototip)
+kullanılır; geometrik modda kişinin ölçülen oranları. Panel hangi yönteme göre önerildiğini yazar. SVM
+kullanılamazsa öneriler geometrik ölçüme döner ve bu belirtilir.
+
+**Gizlilik:** Kamera görüntüsü ve 478 yüz noktası tarayıcıdan çıkmaz. Sunucuya yalnızca 21 sayı (oran/açı)
+gönderilir; veri tabanına yazılmaz, günlüğe yazılmaz.
+
+**Gerçek sonuçlar (Aşama 13, aynı 969 görüntülük test kümesi)** — ayrıntılar [ml/results/RAPOR.md](ml/results/RAPOR.md):
+
+| Yöntem | Test doğruluk | Test makro F1 (%95 GA) |
+|---|---|---|
+| Geometrik (mevcut, 6 sınıf) | 0,465 | 0,415 [0,386–0,440] |
+| Random Forest · 21 özellik | 0,675 | 0,672 [0,643–0,701] |
+| **SVM (RBF) · 21 özellik** | **0,709** | **0,705 [0,675–0,732]** |
+
+> Bu değerler veri setinin etiketleriyle **uyumdur**; gerçek dünyadaki yüz şekli doğruluğu değildir. Etiketler
+> gürültülüdür, veri seti yalnızca kadın ünlülerden oluşur, kişi bazlı sızıntı tamamen önlenemedi ve canlı kamera
+> performansı ölçülmedi.
+
+**Ölçülen gecikme (MacBook Air M2, yerel):** Tarayıcıdan Vite proxy üzerinden 40 ardışık tahmin isteği:
+medyan 7,2 ms, p95 9,1 ms, en fazla 13,1 ms (model yükleme ≈ 18 ms, tek tahmin ≈ 5 ms sunucuda).
+Gecikme ve kamera FPS'i Algoritma Modu → "7 · Makine öğrenmesi (SVM)" adımında canlı izlenir.
+
 ## Algoritma Modu
 
 Sunum ve anlatım içindir. Varsayılan olarak **kapalıdır**. Kapalıyken kare döngüsü bu modu tek bir `if` ile atlar:
@@ -286,6 +349,14 @@ Her katman paneldeki **Katmanlar** bölümünden ayrı açılıp kapatılır:
    - FPS kamerayla sınırlı olduğundan asıl karşılaştırma kare süresidir.
    - Ölçülen CPU çizim maliyeti (Chrome, M2, 1280×720): varsayılan katmanlar ≈ 0,09 ms/kare, ağ dahil tüm
      katmanlar ≈ 0,15 ms/kare.
+7. **Makine öğrenmesi (SVM):** SVM ya da Karşılaştır modunda canlı durum: model sürümü, özellik penceresi
+   (kare sayısı, dönem), istek kararı ve nedeni (ör. "kalite kapıları", "en kısa aralık", "değişmedi"), son
+   tahmin, gerçek API gecikmesi (son / medyan / p95), gönderilen / yanıtlanan / atılan / hatalı istek sayıları ve
+   kamera FPS'i.
+8. **Akademik karşılaştırma:** Aşama 13'ün gerçek sonuçları (`src/data/mlResults.json`, `ml/export_model.py`
+   tarafından üretilir; elle yazılmış değer yoktur): veri seti ve temizleme, 21 özelliğin tanımları,
+   Geometrik / RF / SVM doğruluk ve makro F1 (güven aralıklarıyla), sınıf bazlı F1, karışıklık matrisleri,
+   özellik önemi, eğitim ve tahmin süreleri, McNemar testleri ve sınırlılıklar.
 
 ## Performans ölçümü
 
@@ -327,7 +398,8 @@ Ayrıntı ve yorumlar: [teknik rapor, Bölüm 13](docs/teknik-rapor.md#13-perfor
 ## Testler
 
 ```bash
-npm test               # 23 dosyada 312 test (Vitest; tarayıcı ve kamera gerekmez)
+npm test               # 28 dosyada 381 test (Vitest; tarayıcı ve kamera gerekmez)
+cd backend && .venv/bin/pytest   # 180 test (PostgreSQL test veri tabanı gerekir)
 npm run build          # üretim derlemesi
 npm run bench:filter   # sentetik One Euro benchmark'ı
 ```
@@ -338,7 +410,16 @@ Testler şunları kapsar:
 - yüz şekli ölçümü, tahmin edici koşulları ve öneriler;
 - MediaPipe kanonik yüz ağıyla landmark hizalama ve bölge doğruluğu;
 - Algoritma Modu çizimleri, ölçüm altyapısı, kamera durum makinesi;
-- ekran görüntüsü ve arayüz.
+- ekran görüntüsü ve arayüz;
+- backend: katalog, değerlendirmeler, hesaplar, admin, PostgreSQL şeması (pytest);
+- SVM: 21 özelliğin Python ile aynı hesaplandığı (kanonik yüz, 1e-9), özellik sırasının model manifest'iyle aynı
+  olduğu, API tahminlerinin eğitimdeki scikit-learn modeliyle aynı olduğu (60 referans girdi), geçersiz / eksik /
+  fazla / aralık dışı / NaN özellik, liste hâlinde (sırası belirsiz) gönderim, eksik ya da bozuk model (SHA-256),
+  bağlantı hatası, sürüm uyuşmazlığı, sırası bozulan ve eski yanıtların atılması, hız sınırı, özelliklerin
+  kaydedilmediği ve günlüğe yazılmadığı.
+
+Python–JS özellik tutarlılığı ayrıca gerçek görüntülerle denetlenir: `ml/.venv/bin/python ml/parity_check.py`
+(300 gerçek görüntüde en büyük fark 5,7e-14).
 
 Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir; gerçek yüzlerde doğruluk kanıtı değildir.
 
@@ -359,6 +440,10 @@ Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir
 - **Tarayıcı:** Chrome ile test edildi. Safari ve Firefox'ta `requestVideoFrameCallback` ve WebGL davranışları
   farklılık gösterebilir; kapsamlı olarak denenmedi.
 - **Ekran:** Masaüstü ve tablet (≥ 768 px) için tasarlandı; telefon ekranında çalışır ama düzen sıkışıktır.
+- **SVM:** Test kümesindeki makro F1 ≈ 0,71 etiket uyumudur, gerçek dünya doğruluğu değildir. Veri seti yalnızca
+  kadın ünlülerden oluşur (makyaj, stüdyo ışığı); etiketler gürültülüdür; aynı kişinin fotoğrafları eğitim ve
+  testte olabilir. Model tek fotoğrafla değerlendirildi; canlı kameradaki (çok kareli medyan) başarısı ölçülmedi.
+  Elmas sınıfı yoktur. SVM modu için backend gerekir.
 
 ## Hesaplar ve admin paneli (Aşama 11)
 
@@ -402,3 +487,4 @@ Gözlükler silinmez, pasife alınır: katalogdan ve önerilerden kalkar, yorum 
 - [x] **Aşama 11:** Kullanıcı ve admin sistemi: hesaplar, roller, favoriler, profil, admin paneli (tamamlandı)
 - [x] **Aşama 12:** Yüz şekli veri seti araştırması ve özellik çıkarımı ([ml/README.md](ml/README.md); tamamlandı)
 - [x] **Aşama 13:** Random Forest / SVM eğitimi ve geometrik algoritmayla karşılaştırma ([ml/results/RAPOR.md](ml/results/RAPOR.md); tamamlandı)
+- [x] **Aşama 14:** SVM entegrasyonu (FastAPI servisi, Geometrik / SVM / Karşılaştır modları) ve akademik karşılaştırma paneli (tamamlandı)

@@ -12,6 +12,8 @@ import { drawAlgorithmLabels, drawAlgorithmOverlay } from '../render/algorithmOv
 import { drawGlasses, drawPlacementGeometry } from '../render/glassesRenderer.js';
 import { drawLandmarkOverlay, syncCanvasSize } from '../render/landmarkOverlay.js';
 import { createPixelSampler } from '../render/pixelSampler.js';
+import { computeMlFeatures } from '../core/faceShapeFeatures.js';
+import { MlFeatureWindow } from '../core/mlFeatureWindow.js';
 import { useFrameLoop } from './useFrameLoop.js';
 
 /**
@@ -65,6 +67,12 @@ export function useFaceTracking({
   const stability = useMemo(() => new StabilityMonitor(), []);
   const faceShape = useMemo(() => new FaceShapeEstimator(), []);
   const faceShapeRef = useRef(faceShape);
+  // ML (SVM) için çok kareli 21 özellik penceresi; yalnızca options.mlEnabled iken dolar (Aşama 14).
+  const mlWindow = useMemo(
+    () => new MlFeatureWindow({ windowSize: faceShape.o.windowSize, minSamples: faceShape.o.minSamples }),
+    [faceShape],
+  );
+  const mlWindowRef = useRef(mlWindow);
   const samplerRef = useRef(null);
   const frameCountRef = useRef(0);
   const placementRef = useRef(null); // computePlacement() çıktısı
@@ -161,6 +169,12 @@ export function useFaceTracking({
         if (px) faceShape.setForeheadCoverage(skinCoverage(px.forehead, px.cheeks));
       }
       faceShape.update(face, placement?.raw.pose?.angles ?? null, width, height);
+      // ML penceresi geometrik tahminciyle aynı kareleri kullanır: yalnızca tüm kalite kapılarından geçen kareler.
+      if (!opts.mlEnabled || faceShape.samples.length === 0) {
+        if (mlWindow.size) mlWindow.reset();
+      } else if (face && faceShape.gates?.every((g) => g.ok)) {
+        mlWindow.push(computeMlFeatures(face, width, height, faceShape.measurement));
+      }
     });
 
     const visible = presence.update(face !== null);
@@ -207,10 +221,11 @@ export function useFaceTracking({
     stabilizer.reset();
     stability.reset();
     faceShape.reset();
+    mlWindow.reset();
     placementRef.current = null;
     visibleRef.current = false;
     setFaceVisible(false);
-  }, [enabled, overlayCanvasRef, glassesCanvasRef, labelCanvasRef, sceneRef, presence, stabilizer, stability, faceShape]);
+  }, [enabled, overlayCanvasRef, glassesCanvasRef, labelCanvasRef, sceneRef, presence, stabilizer, stability, faceShape, mlWindow]);
 
-  return { faceVisible, placementRef, stabilityRef, faceShapeRef, presence };
+  return { faceVisible, placementRef, stabilityRef, faceShapeRef, mlWindowRef, presence };
 }

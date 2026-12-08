@@ -1,4 +1,4 @@
-import { explainRatios } from '../core/faceShape.js';
+import { explainRatios, SHAPES } from '../core/faceShape.js';
 import { ESTIMATOR_DEFAULTS } from '../core/faceShapeEstimator.js';
 import { GLASSES } from '../render/glassesCatalog.js';
 import { Collapsible } from './Collapsible.jsx';
@@ -14,33 +14,82 @@ const GUIDE = [
   'Ölçüm birkaç saniye sürer; ilerleme çubuğu dolana kadar sabit durun.',
 ];
 
+export const ANALYSIS_METHODS = [
+  { value: 'geometric', label: 'Geometrik', title: 'Elle tanımlanmış prototiplerle geometrik sınıflandırma (tarayıcıda)' },
+  { value: 'ml', label: 'SVM (ML)', title: 'Veri setiyle eğitilmiş SVM modeli (21 özellik sunucuda işlenir)' },
+  { value: 'compare', label: 'Karşılaştır', title: 'İki yöntemin aynı yüz için sonucunu yan yana göster' },
+];
+
+const shapeName = (key) => SHAPES[key]?.name ?? key;
+
 /**
  * Yüz analizi paneli: ölçüm durumu ve ilerleme, yaklaşık yüz şekli, olasılıklar,
  * oranlar, en uygun üç çerçeve ("Dene") ve ölçüm yönergeleri.
- * Sonuç kesin bir teşhis değil, yaklaşık geometrik tahmindir.
+ * Sonuç kesin bir teşhis değil, yaklaşık bir tahmindir.
  *
- * @param view  useFaceShapeState() çıktısı: { state, shown, stale, recommendations }
+ * Aşama 14: method = 'geometric' | 'ml' | 'compare'. ml = useMlFaceShape() çıktısı.
+ * Her iki yöntem de aynı çok kareli kalite kontrolünü (StatusLine) kullanır.
+ *
+ * @param view  useFaceShapeState() çıktısı: { state, shown, stale, recommendations, basis }
  */
-export function FaceShapePanel({ view, selectedId, onSelect, catalog = GLASSES }) {
-  const { state, shown, stale, recommendations } = view;
+export function FaceShapePanel({
+  view,
+  selectedId,
+  onSelect,
+  catalog = GLASSES,
+  method = 'geometric',
+  onMethodChange,
+  ml = null,
+  recSource = 'geometric',
+  onRecSourceChange,
+  recFallback = false,
+}) {
+  const { state, shown, stale, recommendations, basis = 'geometric' } = view;
+  const usesMl = method !== 'geometric';
+  const mlResult = usesMl ? ml?.result ?? null : null;
+  const hasResult = method === 'geometric' ? Boolean(shown) : method === 'ml' ? Boolean(mlResult) : Boolean(shown || mlResult);
 
   return (
     <section className="card card--analysis" aria-labelledby="analysis-title">
       <h2 id="analysis-title">Yüz analizi</h2>
+      {onMethodChange && (
+        <div className="segmented segmented--3" role="radiogroup" aria-label="Analiz yöntemi">
+          {ANALYSIS_METHODS.map((m) => (
+            <label key={m.value} className={method === m.value ? 'is-active' : ''} title={m.title}>
+              <input type="radio" name="analysis-method" value={m.value} checked={method === m.value} onChange={() => onMethodChange(m.value)} />
+              {m.label}
+            </label>
+          ))}
+        </div>
+      )}
       <StatusLine state={state} />
+      {usesMl && <MlStatus ml={ml} />}
 
-      {stale && (
+      {stale && method === 'geometric' && (
         <p className="stale-note">
           Aşağıdaki sonuç <strong>son geçerli tahmindir, güncel ölçüm değildir.</strong> Koşullar sağlanınca ölçüm
           kendiliğinden devam eder.
         </p>
       )}
 
-      {shown ? (
-        <div className={stale ? 'is-stale' : ''}>
-          <ShapeResult result={shown} />
+      {hasResult ? (
+        <div className={stale && method === 'geometric' ? 'is-stale' : ''}>
+          {method === 'geometric' && <ShapeResult result={shown} />}
+          {method === 'ml' && <MlResult ml={ml} />}
+          {method === 'compare' && (
+            <CompareView geo={shown} geoStale={stale} ml={ml} recSource={recSource} onRecSourceChange={onRecSourceChange} />
+          )}
 
           <h3 className="subhead">Size önerilen çerçeveler</h3>
+          <p className="muted small rec-basis">
+            {basis === 'ml'
+              ? mlResult
+                ? `Öneriler SVM sonucuna (${shapeName(mlResult.label)}) göre: bu şeklin tipik oranları kullanıldı.`
+                : 'Öneriler SVM sonucuna göre hesaplanacak; sonuç bekleniyor.'
+              : recFallback
+                ? 'SVM şu anda kullanılamadığı için öneriler geometrik ölçümünüze göre hesaplandı.'
+                : 'Öneriler ölçülen yüz oranlarınıza (geometrik analiz) göre hesaplandı.'}
+          </p>
           <div className="rec-list">
             {recommendations.map((r, i) => (
               <RecommendationCard
@@ -58,9 +107,11 @@ export function FaceShapePanel({ view, selectedId, onSelect, catalog = GLASSES }
             çerçeveyi katalogdan deneyebilirsiniz.
           </p>
 
-          <Collapsible title="Kullanılan yüz oranları" hint="medyan">
-            <RatioTable result={shown} />
-          </Collapsible>
+          {shown && (
+            <Collapsible title="Kullanılan yüz oranları" hint="medyan">
+              <RatioTable result={shown} />
+            </Collapsible>
+          )}
         </div>
       ) : (
         <p className="muted small">
@@ -69,7 +120,7 @@ export function FaceShapePanel({ view, selectedId, onSelect, catalog = GLASSES }
         </p>
       )}
 
-      <Collapsible title="Doğru ölçüm için" defaultOpen={!shown}>
+      <Collapsible title="Doğru ölçüm için" defaultOpen={!hasResult}>
         <ul className="guide-list">
           {GUIDE.map((g) => (
             <li key={g}>{g}</li>
@@ -77,11 +128,140 @@ export function FaceShapePanel({ view, selectedId, onSelect, catalog = GLASSES }
         </ul>
       </Collapsible>
 
+      {usesMl && (
+        <p className="disclaimer">
+          <strong>SVM hakkında:</strong> Model, kadın ünlü fotoğraflarından oluşan herkese açık bir veri setiyle eğitildi
+          ve <strong>elmas yüz şeklini tanımaz</strong> (veri setinde yok). Model olasılık için kalibre edilmediğinden
+          güven yüzdesi gösterilmez. Veri setinin test kümesindeki etiket uyumu (makro F1 ≈ 0,71) gerçek dünyadaki
+          kesin doğruluk değildir; etiketler gürültülüdür ve canlı kamera performansı ölçülmemiştir.
+        </p>
+      )}
       <p className="disclaimer">
         Yüzdeler, yüz oranlarınızın her şeklin tanımına <strong>ne kadar benzediğini</strong> gösterir; doğrulanmış bir
-        doğruluk oranı değildir. Sonuç tıbbi ya da kesin bir değerlendirme değil, yaklaşık geometrik bir tahmindir.
+        doğruluk oranı değildir. Sonuç tıbbi ya da kesin bir değerlendirme değil, yaklaşık bir tahmindir.
       </p>
     </section>
+  );
+}
+
+const ML_STATUS_TEXT = {
+  loading: 'SVM modeli hazırlanıyor…',
+  offline: 'Sunucuya ulaşılamıyor; SVM tahmini yapılamıyor. Geometrik analiz çalışmaya devam ediyor.',
+  unavailable: 'SVM modeli sunucuda kullanılamıyor. Geometrik analiz çalışmaya devam ediyor.',
+};
+
+function MlStatus({ ml }) {
+  if (!ml) return null;
+  const text = ML_STATUS_TEXT[ml.status];
+  return (
+    <>
+      {text && (
+        <div className={`shape-status shape-status--${ml.status === 'loading' ? 'info' : 'warn'}`} role="status">
+          <span>{text}</span>
+          {ml.error && ml.status !== 'loading' && <span className="muted small">{ml.error}</span>}
+          {(ml.status === 'offline' || ml.status === 'unavailable') && (
+            <button type="button" className="btn btn--small btn--ghost" onClick={ml.retry}>
+              Tekrar dene
+            </button>
+          )}
+        </div>
+      )}
+      <p className="muted small privacy-note">
+        🔒 SVM için kamera görüntüsü ya da yüz noktaları gönderilmez. Yalnızca 21 geometrik oranın çok kareli medyanı
+        sunucuda işlenir; kaydedilmez ve günlüğe yazılmaz. İstek her karede değil, ölçüm hazır ve değiştiğinde yapılır.
+      </p>
+    </>
+  );
+}
+
+/** Oylar: 5 sınıfın 10 ikili karşılaştırmasında her sınıfın kazandığı karşılaştırma sayısı (en fazla 4). */
+function VoteList({ votes }) {
+  const rows = Object.entries(votes ?? {}).sort((a, b) => b[1] - a[1]);
+  const max = rows.length - 1;
+  return (
+    <div className="prob-bars" aria-label="İkili karşılaştırma oyları">
+      {rows.map(([k, v]) => (
+        <div key={k} className="prob-row">
+          <span>{shapeName(k)}</span>
+          <div className="prob-track">
+            <div style={{ width: `${(v / max) * 100}%` }} />
+          </div>
+          <span className="mono">
+            {v}/{max}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MlResult({ ml }) {
+  const r = ml?.result;
+  if (!r) return null;
+  return (
+    <div className={ml.stale ? 'is-stale' : ''}>
+      {ml.stale && <p className="stale-note">SVM sonucu <strong>son geçerli tahmindir</strong>; şu an geçerli ölçüm yok.</p>}
+      <div className="shape-result">
+        <span className="shape-label">SVM tahmini (5 sınıf)</span>
+        <strong className="shape-name">{shapeName(r.label)}</strong>
+        <span className="muted small">
+          {r.samples} karenin medyanı · model {r.modelVersion}
+          {ml.latency ? ` · yanıt ${Math.round(ml.latency.last)} ms` : ''}
+        </span>
+      </div>
+      <VoteList votes={r.votes} />
+      <p className="muted small">
+        Çubuklar olasılık değildir: her şeklin diğer şekillerle yapılan ikili SVM karşılaştırmalarından kaçını kazandığını
+        gösterir.
+      </p>
+    </div>
+  );
+}
+
+function CompareView({ geo, geoStale, ml, recSource, onRecSourceChange }) {
+  const c = geo?.classification;
+  const geoLabel = c?.shape ?? null;
+  const mlLabel = ml?.result?.label ?? null;
+  const both = geoLabel && mlLabel;
+  return (
+    <>
+      <div className="compare-grid">
+        <div className={`compare-col${geoStale ? ' is-stale' : ''}`}>
+          <span className="shape-label">Geometrik (6 sınıf)</span>
+          <strong className="shape-name">{c ? shapeName(geoLabel) : '—'}</strong>
+          <span className="muted small">{c ? `Prototipe benzerlik %${Math.round(c.probability * 100)}` : 'Ölçüm bekleniyor'}</span>
+        </div>
+        <div className={`compare-col${ml?.stale ? ' is-stale' : ''}`}>
+          <span className="shape-label">SVM (5 sınıf)</span>
+          <strong className="shape-name">{mlLabel ? shapeName(mlLabel) : '—'}</strong>
+          <span className="muted small">
+            {mlLabel ? `${ml.result.votes[mlLabel]}/${Object.keys(ml.result.votes).length - 1} ikili karşılaştırma` : ml?.status === 'ready' ? 'Sonuç bekleniyor' : 'Kullanılamıyor'}
+          </span>
+        </div>
+      </div>
+      {both && (
+        <p className={`compare-verdict ${geoLabel === mlLabel ? 'is-same' : 'is-diff'}`} role="status">
+          {geoLabel === mlLabel
+            ? `İki yöntem aynı sonucu verdi: ${shapeName(geoLabel)}.`
+            : geoLabel === 'diamond'
+              ? 'Geometrik yöntem "elmas" dedi; SVM bu sınıfı tanımadığı için sonuçlar doğrudan karşılaştırılamaz.'
+              : `Yöntemler farklı sonuç verdi (${shapeName(geoLabel)} ↔ ${shapeName(mlLabel)}). Yüz iki şekil arasında olabilir.`}
+        </p>
+      )}
+      {onRecSourceChange && (
+        <div className="segmented segmented--compact rec-source" role="radiogroup" aria-label="Öneri kaynağı">
+          {[
+            { value: 'geometric', label: 'Öneriler: geometrik' },
+            { value: 'ml', label: 'Öneriler: SVM' },
+          ].map((o) => (
+            <label key={o.value} className={recSource === o.value ? 'is-active' : ''}>
+              <input type="radio" name="rec-source" value={o.value} checked={recSource === o.value} onChange={() => onRecSourceChange(o.value)} />
+              {o.label}
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 

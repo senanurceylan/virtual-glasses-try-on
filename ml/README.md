@@ -185,3 +185,16 @@ ml/.venv/bin/python -I ml/audit.py                               # audit.json, d
 
 Sonuçlar, grafikler ve yeniden üretme komutları [results/RAPOR.md](results/RAPOR.md) dosyasında.
 Betikler: [train.py](train.py) (temizlik, gruplu iç içe CV, RF/SVM, test) ve [plot_results.py](plot_results.py).
+
+## Aşama 14: modelin dışa aktarımı ve canlı sisteme bağlanması
+
+```bash
+ml/.venv/bin/python -I ml/export_model.py          # Aşama 13 çıktıları (ml/out/models) gerekir
+ml/.venv/bin/python -I ml/make_feature_fixture.py  # tests/fixtures/mlFeaturesCanonical.json (JS ↔ Python)
+```
+
+`export_model.py` seçilen SVM'i (RBF, 21 özellik) JSON'a aktarır ve 4 846 temiz görüntünün tamamında
+scikit-learn ile aynı sonucu verdiğini doğrular. Üretilenler: `backend/models/face_shape_svm.json` (Git dışında),
+`backend/app/ml/model_manifest.json` (sürüm, SHA-256, özellik sırası), `backend/tests/fixtures/svm_reference.json`
+ve arayüzdeki akademik panelin verisi `src/data/mlResults.json`. Servisin kullanımı:
+[backend/README.md](../backend/README.md#yüz-şekli-svm-servisi-aşama-14).

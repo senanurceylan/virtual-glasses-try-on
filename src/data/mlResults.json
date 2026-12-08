@@ -1,0 +1,799 @@
+{
+ "source": "ml/results/metrics.json (Aşama 13, seed 13; iki çalıştırmada aynı sonuç)",
+ "model_version": "svm-rbf-21f-v1",
+ "selected": "SVM_RBF|C_B+profil",
+ "labels": [
+  "heart",
+  "oblong",
+  "oval",
+  "round",
+  "square"
+ ],
+ "features": [
+  {
+   "key": "L",
+   "text": "Yüz uzunluğu (10↔152) / elmacık genişliği (234↔454)"
+  },
+  {
+   "key": "F",
+   "text": "Alın genişliği (54↔284) / elmacık genişliği"
+  },
+  {
+   "key": "J",
+   "text": "Çene köşeleri genişliği (172↔397) / elmacık genişliği"
+  },
+  {
+   "key": "C",
+   "text": "Çene ucu genişliği (149↔378) / elmacık genişliği"
+  },
+  {
+   "key": "A",
+   "text": "Çene köşesi açısı 234–172–152 (iki yanın ortalaması, derece)"
+  },
+  {
+   "key": "temple",
+   "text": "Şakak genişliği (21↔251) / elmacık genişliği"
+  },
+  {
+   "key": "eye_outer",
+   "text": "Dış göz köşeleri arası (33↔263) / elmacık genişliği"
+  },
+  {
+   "key": "mid_jaw",
+   "text": "Çene köşesi ile çene ucu arası genişlik (136↔365) / elmacık genişliği"
+  },
+  {
+   "key": "chin_height",
+   "text": "Çene köşeleri hattının ortasından çene ucuna (152) uzaklık / yüz uzunluğu"
+  },
+  {
+   "key": "forehead_height",
+   "text": "Alın üstünden (10) kaş hattı ortasına (105, 334) uzaklık / yüz uzunluğu"
+  },
+  {
+   "key": "lower_face",
+   "text": "Burun altından (2) çene ucuna (152) uzaklık / yüz uzunluğu"
+  },
+  {
+   "key": "w05",
+   "text": "Yüz kenar çizgisinin %5 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w15",
+   "text": "Yüz kenar çizgisinin %15 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w25",
+   "text": "Yüz kenar çizgisinin %25 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w35",
+   "text": "Yüz kenar çizgisinin %35 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w45",
+   "text": "Yüz kenar çizgisinin %45 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w55",
+   "text": "Yüz kenar çizgisinin %55 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w65",
+   "text": "Yüz kenar çizgisinin %65 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w75",
+   "text": "Yüz kenar çizgisinin %75 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w85",
+   "text": "Yüz kenar çizgisinin %85 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  },
+  {
+   "key": "w95",
+   "text": "Yüz kenar çizgisinin %95 yüksekliğindeki genişliği (alın üstü %0, çene ucu %100) / elmacık genişliği"
+  }
+ ],
+ "feature_sets": {
+  "A_mevcut5": 5,
+  "B_5+6oran": 11,
+  "C_B+profil": 21
+ },
+ "data": {
+  "n_raw": 5000,
+  "dropped_unreadable": 2,
+  "dropped_conflicting_label": 20,
+  "dropped_duplicates": 132,
+  "n_clean": 4846
+ },
+ "split": {
+  "dev": 3877,
+  "test": 969,
+  "test_gate_ok": 297
+ },
+ "groups": {
+  "n_groups": 4753,
+  "pairs_linked": 94,
+  "rule": "hizalanmış nokta RMS ≤ 0.0065 (birleşim-bulma)"
+ },
+ "methods": [
+  {
+   "key": "Geometrik",
+   "cv_macro_f1": 0.382,
+   "cv_macro_f1_ci95": [
+    0.369,
+    0.396
+   ],
+   "cv_accuracy": 0.44,
+   "test_accuracy": 0.465,
+   "test_accuracy_ci95": [
+    0.433,
+    0.497
+   ],
+   "test_macro_precision": 0.526,
+   "test_macro_recall": 0.465,
+   "test_macro_f1": 0.415,
+   "test_macro_f1_ci95": [
+    0.386,
+    0.44
+   ],
+   "f1_by_class": {
+    "heart": 0.018,
+    "oblong": 0.736,
+    "oval": 0.428,
+    "round": 0.294,
+    "square": 0.596
+   },
+   "gate_ok_macro_f1": 0.386,
+   "gate_ok_accuracy": 0.441,
+   "confusion": [
+    [
+     2,
+     31,
+     157,
+     1,
+     4,
+     0
+    ],
+    [
+     0,
+     163,
+     30,
+     0,
+     2,
+     0
+    ],
+    [
+     6,
+     32,
+     153,
+     0,
+     2,
+     0
+    ],
+    [
+     12,
+     2,
+     113,
+     34,
+     31,
+     0
+    ],
+    [
+     2,
+     20,
+     69,
+     4,
+     99,
+     0
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square",
+    "diamond"
+   ],
+   "timing": {
+    "search_seconds": 0.0,
+    "single_fit_seconds": 0.0,
+    "batch_1000_ms": 10.3924,
+    "single_ms": 0.0104
+   },
+   "nested_cv_fit_seconds": 0.0
+  },
+  {
+   "key": "RandomForest|A_mevcut5",
+   "cv_macro_f1": 0.584,
+   "cv_macro_f1_ci95": [
+    0.567,
+    0.6
+   ],
+   "cv_accuracy": 0.588,
+   "test_accuracy": 0.609,
+   "test_accuracy_ci95": [
+    0.574,
+    0.64
+   ],
+   "test_macro_precision": 0.599,
+   "test_macro_recall": 0.609,
+   "test_macro_f1": 0.602,
+   "test_macro_f1_ci95": [
+    0.569,
+    0.632
+   ],
+   "f1_by_class": {
+    "heart": 0.509,
+    "oblong": 0.768,
+    "oval": 0.42,
+    "round": 0.612,
+    "square": 0.7
+   },
+   "gate_ok_macro_f1": 0.559,
+   "gate_ok_accuracy": 0.609,
+   "confusion": [
+    [
+     96,
+     27,
+     38,
+     23,
+     11
+    ],
+    [
+     16,
+     159,
+     11,
+     2,
+     7
+    ],
+    [
+     55,
+     25,
+     74,
+     27,
+     12
+    ],
+    [
+     11,
+     1,
+     22,
+     120,
+     38
+    ],
+    [
+     4,
+     7,
+     14,
+     28,
+     141
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 14.4101,
+    "single_fit_seconds": 0.9147,
+    "batch_1000_ms": 25.3422,
+    "single_ms": 6.4106
+   },
+   "nested_cv_fit_seconds": 28.0
+  },
+  {
+   "key": "SVM_RBF|A_mevcut5",
+   "cv_macro_f1": 0.603,
+   "cv_macro_f1_ci95": [
+    0.59,
+    0.616
+   ],
+   "cv_accuracy": 0.607,
+   "test_accuracy": 0.616,
+   "test_accuracy_ci95": [
+    0.587,
+    0.646
+   ],
+   "test_macro_precision": 0.607,
+   "test_macro_recall": 0.616,
+   "test_macro_f1": 0.609,
+   "test_macro_f1_ci95": [
+    0.581,
+    0.638
+   ],
+   "f1_by_class": {
+    "heart": 0.53,
+    "oblong": 0.769,
+    "oval": 0.436,
+    "round": 0.609,
+    "square": 0.701
+   },
+   "gate_ok_macro_f1": 0.569,
+   "gate_ok_accuracy": 0.616,
+   "confusion": [
+    [
+     97,
+     30,
+     41,
+     16,
+     11
+    ],
+    [
+     13,
+     163,
+     11,
+     1,
+     7
+    ],
+    [
+     50,
+     28,
+     79,
+     24,
+     12
+    ],
+    [
+     10,
+     1,
+     27,
+     117,
+     37
+    ],
+    [
+     1,
+     7,
+     11,
+     34,
+     141
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 7.9094,
+    "single_fit_seconds": 0.1822,
+    "batch_1000_ms": 113.0594,
+    "single_ms": 0.2527
+   },
+   "nested_cv_fit_seconds": 10.7
+  },
+  {
+   "key": "RandomForest|B_5+6oran",
+   "cv_macro_f1": 0.635,
+   "cv_macro_f1_ci95": [
+    0.603,
+    0.666
+   ],
+   "cv_accuracy": 0.637,
+   "test_accuracy": 0.656,
+   "test_accuracy_ci95": [
+    0.626,
+    0.687
+   ],
+   "test_macro_precision": 0.651,
+   "test_macro_recall": 0.656,
+   "test_macro_f1": 0.653,
+   "test_macro_f1_ci95": [
+    0.623,
+    0.681
+   ],
+   "f1_by_class": {
+    "heart": 0.587,
+    "oblong": 0.806,
+    "oval": 0.507,
+    "round": 0.66,
+    "square": 0.704
+   },
+   "gate_ok_macro_f1": 0.624,
+   "gate_ok_accuracy": 0.657,
+   "confusion": [
+    [
+     111,
+     21,
+     40,
+     16,
+     7
+    ],
+    [
+     10,
+     164,
+     9,
+     2,
+     10
+    ],
+    [
+     52,
+     18,
+     93,
+     23,
+     7
+    ],
+    [
+     7,
+     1,
+     19,
+     131,
+     34
+    ],
+    [
+     3,
+     8,
+     13,
+     33,
+     137
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 24.7088,
+    "single_fit_seconds": 2.35,
+    "batch_1000_ms": 31.3373,
+    "single_ms": 6.5747
+   },
+   "nested_cv_fit_seconds": 45.0
+  },
+  {
+   "key": "SVM_RBF|B_5+6oran",
+   "cv_macro_f1": 0.673,
+   "cv_macro_f1_ci95": [
+    0.659,
+    0.686
+   ],
+   "cv_accuracy": 0.674,
+   "test_accuracy": 0.7,
+   "test_accuracy_ci95": [
+    0.67,
+    0.728
+   ],
+   "test_macro_precision": 0.694,
+   "test_macro_recall": 0.699,
+   "test_macro_f1": 0.696,
+   "test_macro_f1_ci95": [
+    0.666,
+    0.724
+   ],
+   "f1_by_class": {
+    "heart": 0.624,
+    "oblong": 0.874,
+    "oval": 0.536,
+    "round": 0.691,
+    "square": 0.753
+   },
+   "gate_ok_macro_f1": 0.642,
+   "gate_ok_accuracy": 0.687,
+   "confusion": [
+    [
+     118,
+     18,
+     42,
+     10,
+     7
+    ],
+    [
+     3,
+     181,
+     6,
+     0,
+     5
+    ],
+    [
+     52,
+     7,
+     100,
+     25,
+     9
+    ],
+    [
+     8,
+     2,
+     22,
+     133,
+     27
+    ],
+    [
+     2,
+     11,
+     10,
+     25,
+     146
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 9.3435,
+    "single_fit_seconds": 0.2184,
+    "batch_1000_ms": 110.4376,
+    "single_ms": 0.258
+   },
+   "nested_cv_fit_seconds": 16.3
+  },
+  {
+   "key": "RandomForest|C_B+profil",
+   "cv_macro_f1": 0.649,
+   "cv_macro_f1_ci95": [
+    0.627,
+    0.671
+   ],
+   "cv_accuracy": 0.652,
+   "test_accuracy": 0.675,
+   "test_accuracy_ci95": [
+    0.646,
+    0.705
+   ],
+   "test_macro_precision": 0.671,
+   "test_macro_recall": 0.675,
+   "test_macro_f1": 0.672,
+   "test_macro_f1_ci95": [
+    0.643,
+    0.701
+   ],
+   "f1_by_class": {
+    "heart": 0.587,
+    "oblong": 0.822,
+    "oval": 0.52,
+    "round": 0.683,
+    "square": 0.749
+   },
+   "gate_ok_macro_f1": 0.613,
+   "gate_ok_accuracy": 0.667,
+   "confusion": [
+    [
+     110,
+     21,
+     41,
+     16,
+     7
+    ],
+    [
+     7,
+     168,
+     12,
+     1,
+     7
+    ],
+    [
+     51,
+     16,
+     98,
+     23,
+     5
+    ],
+    [
+     9,
+     0,
+     23,
+     136,
+     24
+    ],
+    [
+     3,
+     9,
+     10,
+     30,
+     142
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 37.5638,
+    "single_fit_seconds": 4.2816,
+    "batch_1000_ms": 30.1618,
+    "single_ms": 6.5042
+   },
+   "nested_cv_fit_seconds": 92.1
+  },
+  {
+   "key": "SVM_RBF|C_B+profil",
+   "cv_macro_f1": 0.691,
+   "cv_macro_f1_ci95": [
+    0.678,
+    0.705
+   ],
+   "cv_accuracy": 0.692,
+   "test_accuracy": 0.709,
+   "test_accuracy_ci95": [
+    0.679,
+    0.737
+   ],
+   "test_macro_precision": 0.703,
+   "test_macro_recall": 0.709,
+   "test_macro_f1": 0.705,
+   "test_macro_f1_ci95": [
+    0.675,
+    0.732
+   ],
+   "f1_by_class": {
+    "heart": 0.624,
+    "oblong": 0.877,
+    "oval": 0.536,
+    "round": 0.707,
+    "square": 0.779
+   },
+   "gate_ok_macro_f1": 0.663,
+   "gate_ok_accuracy": 0.7,
+   "confusion": [
+    [
+     123,
+     15,
+     39,
+     14,
+     4
+    ],
+    [
+     5,
+     182,
+     5,
+     1,
+     2
+    ],
+    [
+     59,
+     12,
+     97,
+     18,
+     7
+    ],
+    [
+     9,
+     1,
+     19,
+     135,
+     28
+    ],
+    [
+     3,
+     10,
+     9,
+     22,
+     150
+    ]
+   ],
+   "confusion_columns": [
+    "heart",
+    "oblong",
+    "oval",
+    "round",
+    "square"
+   ],
+   "timing": {
+    "search_seconds": 8.7524,
+    "single_fit_seconds": 0.2239,
+    "batch_1000_ms": 110.064,
+    "single_ms": 0.2618
+   },
+   "nested_cv_fit_seconds": 19.9
+  }
+ ],
+ "importance": [
+  {
+   "key": "L",
+   "drop": 0.276
+  },
+  {
+   "key": "A",
+   "drop": 0.132
+  },
+  {
+   "key": "C",
+   "drop": 0.106
+  },
+  {
+   "key": "w05",
+   "drop": 0.094
+  },
+  {
+   "key": "w35",
+   "drop": 0.088
+  },
+  {
+   "key": "w85",
+   "drop": 0.077
+  },
+  {
+   "key": "w25",
+   "drop": 0.074
+  },
+  {
+   "key": "w95",
+   "drop": 0.073
+  },
+  {
+   "key": "w65",
+   "drop": 0.066
+  },
+  {
+   "key": "F",
+   "drop": 0.064
+  },
+  {
+   "key": "eye_outer",
+   "drop": 0.061
+  },
+  {
+   "key": "lower_face",
+   "drop": 0.057
+  },
+  {
+   "key": "chin_height",
+   "drop": 0.047
+  },
+  {
+   "key": "w15",
+   "drop": 0.046
+  },
+  {
+   "key": "forehead_height",
+   "drop": 0.045
+  },
+  {
+   "key": "mid_jaw",
+   "drop": 0.044
+  },
+  {
+   "key": "J",
+   "drop": 0.041
+  },
+  {
+   "key": "temple",
+   "drop": 0.039
+  },
+  {
+   "key": "w45",
+   "drop": 0.038
+  },
+  {
+   "key": "w55",
+   "drop": 0.037
+  },
+  {
+   "key": "w75",
+   "drop": 0.035
+  }
+ ],
+ "best_params": {
+  "C": 30,
+  "gamma": 0.011904761904761904
+ },
+ "significance": {
+  "SVM_RBF|C_B+profil vs Geometrik": {
+   "only_first_correct": 319,
+   "only_second_correct": 83,
+   "p_value": 1.0324625184841626e-33
+  },
+  "RandomForest|C_B+profil vs SVM_RBF|C_B+profil": {
+   "only_first_correct": 54,
+   "only_second_correct": 87,
+   "p_value": 0.006829552385452789
+  }
+ },
+ "total_seconds": 441.2,
+ "machine": "MacBook Air M2 (8 çekirdek CPU, 16 GB), scikit-learn 1.9.1"
+}

@@ -3,7 +3,7 @@
 import re
 import unicodedata
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -401,3 +401,53 @@ class AdminReviewList(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+# ---------------------------------------------------------------- Aşama 14: ML yüz şekli tahmini
+
+MlFeatureValue = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+
+
+class MlPredictRequest(BaseModel):
+    """Tarayıcıda hesaplanan 21 geometrik özellik (çok kareli medyan). Kamera görüntüsü ya da yüz noktası değildir.
+
+    Özellikler ADLARIYLA gönderilir; sunucu bunları modelin eğitimdeki sırasına kendisi dizer. Böylece istemcideki
+    sıra hatası yanlış tahmine yol açamaz. Eksik ya da fazla özellik 422 ile reddedilir.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    features: dict[str, MlFeatureValue] = Field(max_length=64)
+    model_version: str | None = Field(default=None, max_length=64, description="İstemcinin beklediği model sürümü")
+
+
+class MlFeatureInfo(BaseModel):
+    key: str
+    min: float
+    max: float
+
+
+class MlModelInfo(BaseModel):
+    available: bool
+    error: str | None = None
+    version: str | None = None
+    classes: list[str] = []
+    features: list[MlFeatureInfo] = []
+    supports_diamond: bool = False
+    probability_calibrated: bool = False
+    evaluation: dict | None = None
+    privacy: str
+
+
+class MlPairwise(BaseModel):
+    pair: tuple[str, str]
+    decision: float = Field(description="İkili SVM karar değeri (>0 ilk sınıf). Olasılık DEĞİLDİR.")
+
+
+class MlPrediction(BaseModel):
+    model_version: str
+    label: str
+    votes: dict[str, int] = Field(description="Bire-bir (one-vs-one) oylar; toplam = sınıf çifti sayısı")
+    pairwise: list[MlPairwise]
+    probability: None = Field(default=None, description="Model kalibre edilmediği için olasılık verilmez")
+    supports_diamond: bool = False

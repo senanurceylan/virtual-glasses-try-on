@@ -146,10 +146,11 @@ def admin_client(make_client, db):
 
 @pytest.fixture(autouse=True)
 def _reset_rate_limiter():
+    from app.routers.ml import ml_limiter
     from app.security import auth_limiter, review_limiter
 
-    review_limiter.reset()
-    auth_limiter.reset()
+    for limiter in (review_limiter, auth_limiter, ml_limiter):
+        limiter.reset()
     yield
-    review_limiter.reset()
-    auth_limiter.reset()
+    for limiter in (review_limiter, auth_limiter, ml_limiter):
+        limiter.reset()

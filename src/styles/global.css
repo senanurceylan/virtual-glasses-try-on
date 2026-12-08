@@ -2005,3 +2005,120 @@ a.btn {
 .admin-table .btn {
   white-space: nowrap;
 }
+
+/* ---------------------------------------------------------------- Aşama 14: analiz yöntemi, SVM, karşılaştırma */
+.segmented--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.privacy-note {
+  margin: 4px 0 10px;
+}
+
+.rec-basis {
+  margin-top: -4px;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.compare-col .shape-name {
+  font-size: 18px;
+}
+
+.compare-verdict {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.compare-verdict.is-same {
+  background: rgba(61, 220, 151, 0.12);
+  color: var(--ok);
+}
+
+.compare-verdict.is-diff {
+  background: rgba(255, 196, 0, 0.12);
+  color: var(--warn);
+}
+
+.rec-source {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+
+/* Akademik panel */
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.ml-table td,
+.ml-table th {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ml-table td.ml-desc {
+  white-space: normal;
+  min-width: 180px;
+}
+
+.ml-table tr.is-selected td {
+  background: var(--accent-soft);
+}
+
+.ml-bar {
+  height: 4px;
+  margin-top: 2px;
+}
+
+.ml-imp-row {
+  grid-template-columns: 110px 1fr 44px;
+}
+
+.confusion {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 11px;
+}
+
+.confusion th {
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+
+.confusion td {
+  padding: 4px 5px;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ml-steps {
+  padding-left: 18px;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.ml-steps li {
+  margin-bottom: 4px;
+}

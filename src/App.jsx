@@ -27,6 +27,7 @@ import { useCamera } from './hooks/useCamera.js';
 import { useFaceLandmarker } from './hooks/useFaceLandmarker.js';
 import { useFaceShapeState } from './hooks/useFaceShapeState.js';
 import { useFaceTracking } from './hooks/useFaceTracking.js';
+import { useMlFaceShape } from './hooks/useMlFaceShape.js';
 import { useGlassesModel } from './hooks/useGlassesModel.js';
 import { useGlassesScene } from './hooks/useGlassesScene.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
@@ -72,6 +73,10 @@ export default function App() {
     filterParams: { ...DEFAULT_PARAMS },
   });
   const [algo, setAlgo] = useState(DEFAULT_ALGO);
+  // Yüz şekli analiz yöntemi (Aşama 14): geometrik (varsayılan) | SVM | karşılaştırma.
+  const [analysisMethod, setAnalysisMethod] = useState('geometric');
+  const [recSource, setRecSource] = useState('geometric');
+  const mlEnabled = analysisMethod !== 'geometric';
   const scene3D = useGlassesScene(threeCanvasRef, view.mode === '3d');
   // Katalog, puanlar ve öneri kuralları backend'den bir kez yüklenir; kapalıysa yerel veriyle devam edilir.
   const backend = useBackend();
@@ -117,7 +122,7 @@ export default function App() {
     }),
   });
 
-  const { faceVisible, placementRef, stabilityRef, faceShapeRef } = useFaceTracking({
+  const { faceVisible, placementRef, stabilityRef, faceShapeRef, mlWindowRef } = useFaceTracking({
     videoRef: camera.videoRef,
     overlayCanvasRef,
     glassesCanvasRef,
@@ -126,11 +131,20 @@ export default function App() {
     landmarkerRef: model.landmarkerRef,
     perf,
     enabled: running && model.status === 'ready',
-    options: { overlay: overlayStyle, glasses, algorithm: algo, ...view },
+    options: { overlay: overlayStyle, glasses, algorithm: algo, mlEnabled, ...view },
     captureRef,
     benchmarkRef: bench.recorderRef,
   });
-  const faceShape = useFaceShapeState(faceShapeRef, { styles: frameStyles, rules: backend.rules });
+  const ml = useMlFaceShape({ enabled: mlEnabled, faceShapeRef, mlWindowRef });
+  // Öneriler seçilen yöntemin sonucuna göre. SVM kullanılamıyorsa geometrik sonuca düşülür (bu panelde belirtilir).
+  const wantMlRecs = analysisMethod === 'ml' || (analysisMethod === 'compare' && recSource === 'ml');
+  const recBasis = wantMlRecs && ml.status === 'ready' ? 'ml' : 'geometric';
+  const faceShape = useFaceShapeState(faceShapeRef, {
+    styles: frameStyles,
+    rules: backend.rules,
+    basis: recBasis,
+    mlLabel: ml.result?.label ?? null, // son geçerli SVM sonucu (geometrikte olduğu gibi)
+  });
   const comparison = useModeComparison(perf, running, algo.enabled);
 
   // Ekran görüntüsü: bir sonraki karede katmanlar birleştirilir, önizleme açılır.
@@ -263,8 +277,22 @@ export default function App() {
             placementRef={placementRef}
             stabilityRef={stabilityRef}
             faceShapeRef={faceShapeRef}
+            ml={ml}
+            mlWindowRef={mlWindowRef}
+            analysisMethod={analysisMethod}
           />
-          <FaceShapePanel view={faceShape} selectedId={glassesId} onSelect={setGlassesId} catalog={backend.catalog} />
+          <FaceShapePanel
+            view={faceShape}
+            selectedId={glassesId}
+            onSelect={setGlassesId}
+            catalog={backend.catalog}
+            method={analysisMethod}
+            onMethodChange={setAnalysisMethod}
+            ml={ml}
+            recSource={recSource}
+            onRecSourceChange={setRecSource}
+            recFallback={wantMlRecs && recBasis === 'geometric'}
+          />
 
           <section className="card card--tech" aria-labelledby="tech-title">
             <h2 id="tech-title">Teknik ayrıntılar</h2>

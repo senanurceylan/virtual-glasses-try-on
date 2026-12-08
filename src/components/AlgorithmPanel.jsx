@@ -5,6 +5,9 @@ import { CANONICAL, FEATURES } from '../core/faceShape.js';
 import { MODEL_IPD_CM } from '../core/headPose.js';
 import { AXIS_COLORS, SHAPE_LINES } from '../render/algorithmOverlay.js';
 import { Collapsible } from './Collapsible.jsx';
+import { MlResultsPanel } from './MlResultsPanel.jsx';
+import { ML_FEATURES } from '../core/faceShapeFeatures.js';
+import { ML_POLICY } from '../core/mlFeatureWindow.js';
 import { HistoryChart } from './StabilityPanel.jsx';
 
 const REFRESH_MS = 250;
@@ -15,6 +18,14 @@ const signed = (v, digits = 1) => {
   return `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(digits)}`;
 };
 const fmt = (v, digits = 1) => (Number.isFinite(v) ? v.toFixed(digits) : '–');
+
+const ML_STATUS_TR = {
+  off: 'kapalı',
+  loading: 'yükleniyor',
+  ready: 'hazır',
+  unavailable: 'model yok',
+  offline: 'sunucu kapalı',
+};
 
 export const FILTER_INFO = [
   { key: 'minCutoff', unit: 'Hz', text: 'Baş hareketsizken kesim frekansı. Küçüldükçe titreme daha çok bastırılır, gecikme artar.' },
@@ -31,7 +42,21 @@ export const FILTER_INFO = [
  * @param mode           etkin görünüm modu ('2d' | '3d')
  * @param comparison     ModeComparison (açık ↔ kapalı FPS)
  */
-export function AlgorithmPanel({ algo, onAlgoChange, view, onViewChange, mode, perf, comparison, placementRef, stabilityRef, faceShapeRef }) {
+export function AlgorithmPanel({
+  algo,
+  onAlgoChange,
+  view,
+  onViewChange,
+  mode,
+  perf,
+  comparison,
+  placementRef,
+  stabilityRef,
+  faceShapeRef,
+  ml = null,
+  mlWindowRef = null,
+  analysisMethod = 'geometric',
+}) {
   const setLayer = (key) => (e) => onAlgoChange({ ...algo, layers: { ...algo.layers, [key]: e.target.checked } });
 
   return (
@@ -47,7 +72,8 @@ export function AlgorithmPanel({ algo, onAlgoChange, view, onViewChange, mode, p
       {!algo.enabled ? (
         <p className="muted small">
           Açıldığında kamera üzerinde işlem adımları canlı gösterilir: yüz noktaları, göz geometrisi, kafa pozu, One Euro
-          filtresi ve yüz şekli ölçüleri. Kapalıyken ek çizim ya da hesap yapılmaz.
+          filtresi ve yüz şekli ölçüleri; ayrıca makine öğrenmesi (SVM) adımı ve geometrik algoritma, Random Forest ve SVM
+          karşılaştırmasının gerçek deney sonuçları. Kapalıyken ek çizim ya da hesap yapılmaz.
         </p>
       ) : (
         <>
@@ -87,6 +113,9 @@ export function AlgorithmPanel({ algo, onAlgoChange, view, onViewChange, mode, p
             placementRef={placementRef}
             stabilityRef={stabilityRef}
             faceShapeRef={faceShapeRef}
+            ml={ml}
+            mlWindowRef={mlWindowRef}
+            analysisMethod={analysisMethod}
           />
         </>
       )}
@@ -95,7 +124,7 @@ export function AlgorithmPanel({ algo, onAlgoChange, view, onViewChange, mode, p
 }
 
 /** Canlı değerler: tek bir zamanlayıcıyla tüm adımlar için okunur. */
-function useLiveData({ perf, comparison, placementRef, stabilityRef, faceShapeRef }) {
+function useLiveData({ perf, comparison, placementRef, stabilityRef, faceShapeRef, mlWindowRef }) {
   const [data, setData] = useState(null);
   useEffect(() => {
     const read = () => {
@@ -106,16 +135,17 @@ function useLiveData({ perf, comparison, placementRef, stabilityRef, faceShapeRe
         shape: { state: est.state, gates: est.gates, measurement: est.measurement },
         perf: perf.snapshot(),
         comparison: comparison.summary(),
+        mlWindow: mlWindowRef?.current ? { size: mlWindowRef.current.size, min: mlWindowRef.current.minSamples, epoch: mlWindowRef.current.epoch } : null,
       });
     };
     read();
     const id = setInterval(read, REFRESH_MS);
     return () => clearInterval(id);
-  }, [perf, comparison, placementRef, stabilityRef, faceShapeRef]);
+  }, [perf, comparison, placementRef, stabilityRef, faceShapeRef, mlWindowRef]);
   return data;
 }
 
-function AlgorithmSteps({ view, onViewChange, mode, ...refs }) {
+function AlgorithmSteps({ view, onViewChange, mode, ml, analysisMethod, ...refs }) {
   const data = useLiveData(refs);
   const p = data?.placement ?? null;
   return (
@@ -137,6 +167,12 @@ function AlgorithmSteps({ view, onViewChange, mode, ...refs }) {
       </Collapsible>
       <Collapsible title="6 · Performans" hint="açık ↔ kapalı">
         <PerfStep perf={data?.perf} comparison={data?.comparison} />
+      </Collapsible>
+      <Collapsible title="7 · Makine öğrenmesi (SVM)" hint={analysisMethod === 'geometric' ? 'kapalı' : ML_STATUS_TR[ml?.status] ?? ''}>
+        <MlStep ml={ml} win={data?.mlWindow} method={analysisMethod} fps={data?.perf?.fps} />
+      </Collapsible>
+      <Collapsible title="8 · Akademik karşılaştırma" hint="gerçek deney sonuçları">
+        <MlResultsPanel />
       </Collapsible>
     </div>
   );
@@ -403,6 +439,64 @@ function ShapeStep({ shape }) {
         </p>
       )}
     </div>
+  );
+}
+
+const REASON_TEXT = {
+  collecting: 'kalite kapılarından geçen kare toplanıyor',
+  quality: 'geometrik ölçüm hazır/kararlı değil (aynı kalite kontrolü)',
+  'in-flight': 'önceki istek bekleniyor',
+  backoff: 'hata sonrası bekleme',
+  interval: 'en kısa aralık dolmadı',
+  unchanged: 'özellikler değişmedi; yeni istek gerekmiyor',
+  changed: 'özellikler değişti; istek gönderildi',
+  first: 'ilk istek gönderildi',
+};
+
+function MlStep({ ml, win, method, fps }) {
+  if (method === 'geometric' || !ml) {
+    return (
+      <div className="panel-body">
+        <p className="small">
+          Yüz analizi panelinden <b>SVM</b> ya da <b>Karşılaştır</b> seçildiğinde bu adım çalışır. Geometrik modda hiçbir ML
+          hesabı ya da sunucu isteği yapılmaz.
+        </p>
+        <MlPipelineText />
+      </div>
+    );
+  }
+  const lat = ml.latency;
+  const c = ml.counts;
+  return (
+    <div className="panel-body">
+      <dl className="kv">
+        <Row k="Durum" v={ML_STATUS_TR[ml.status] ?? ml.status} />
+        <Row k="Model" v={ml.info?.version ?? '–'} />
+        <Row k="Özellik penceresi" v={win ? `${win.size} / en az ${win.min} kare (dönem ${win.epoch})` : '–'} />
+        <Row k="İstek kararı" v={REASON_TEXT[ml.reason] ?? '–'} />
+        <Row k="Son tahmin" v={ml.result ? `${ml.result.label} (${ml.result.samples} kare)` : '–'} />
+        <Row k="API gecikmesi (son / medyan / p95)" v={lat ? `${lat.last.toFixed(0)} / ${lat.median.toFixed(0)} / ${lat.p95.toFixed(0)} ms (n=${lat.n})` : '–'} />
+        <Row k="İstekler (gönderilen / yanıt / atılan / hata)" v={c ? `${c.sent} / ${c.ok} / ${c.ignored} / ${c.failed}` : '0'} />
+        <Row k="Kamera FPS" v={Number.isFinite(fps) ? fps.toFixed(1) : '–'} />
+      </dl>
+      <MlPipelineText />
+    </div>
+  );
+}
+
+function MlPipelineText() {
+  return (
+    <ol className="small ml-steps">
+      <li>Her karede geometrik tahmincinin kalite kapıları değerlendirilir; geçen karelerde {ML_FEATURES.length} özellik hesaplanır (tarayıcıda).</li>
+      <li>Son 60 geçerli karenin her özellik için medyanı alınır (en az 30 kare).</li>
+      <li>
+        İstek yalnızca geometrik ölçüm hazırken, en az {ML_POLICY.minIntervalMs / 1000} sn arayla ve özellikler %
+        {Math.round(ML_POLICY.minRelativeChange * 100)}’den fazla değiştiyse gönderilir; hata sonrası{' '}
+        {ML_POLICY.retryAfterErrorMs / 1000} sn beklenir.
+      </li>
+      <li>Sunucu: StandardScaler → RBF SVM (bire-bir oylama). Olasılık yok; oy sayıları döner.</li>
+      <li>Sırası bozulan ya da önceki kişiye (döneme) ait yanıtlar gösterilmez.</li>
+    </ol>
   );
 }
 

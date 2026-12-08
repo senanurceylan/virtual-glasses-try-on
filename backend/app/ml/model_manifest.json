@@ -1,0 +1,62 @@
+{
+ "version": "svm-rbf-21f-v1",
+ "file": "face_shape_svm.json",
+ "sha256": "19af8da4e8f72c71b032fce50ec4b69d7330964e4e350011a3ee3ee9d4b136b3",
+ "bytes": 1102072,
+ "format": "sanal-gozluk/svm-rbf-ovo@1",
+ "features": [
+  "L",
+  "F",
+  "J",
+  "C",
+  "A",
+  "temple",
+  "eye_outer",
+  "mid_jaw",
+  "chin_height",
+  "forehead_height",
+  "lower_face",
+  "w05",
+  "w15",
+  "w25",
+  "w35",
+  "w45",
+  "w55",
+  "w65",
+  "w75",
+  "w85",
+  "w95"
+ ],
+ "classes": [
+  "heart",
+  "oblong",
+  "oval",
+  "round",
+  "square"
+ ],
+ "n_support_vectors": 2508,
+ "hyperparameters": {
+  "C": 30.0,
+  "gamma": 0.011904761904761904
+ },
+ "probability_calibrated": false,
+ "supports_diamond": false,
+ "dataset": "niten19/face-shape-dataset (Kaggle), temizlenmiş 4.846 görüntü; 5 sınıf",
+ "evaluation": {
+  "test_n": 969,
+  "test_accuracy": 0.7089783281733746,
+  "test_macro_f1": 0.7046825160243358,
+  "test_macro_f1_ci95": [
+   0.6753163392672377,
+   0.7315849546152616
+  ],
+  "cv_macro_f1": 0.6913244240269932,
+  "note": "Veri seti etiketleriyle uyum; gerçek dünyadaki kesin yüz şekli doğruluğu değildir."
+ },
+ "export_check": {
+  "n": 4846,
+  "label_mismatch": 0,
+  "max_abs_decision_diff": 3.475220111681665e-11
+ },
+ "rebuild": "ml/README.md → extract_features.py, audit.py, train.py, export_model.py"
+}

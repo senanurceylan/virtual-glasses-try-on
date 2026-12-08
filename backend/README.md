@@ -1,9 +1,10 @@
 # Sanal Gözlük — Backend
 
-FastAPI + PostgreSQL ile gözlük kataloğu, öneri kuralları, değerlendirmeler, kullanıcı hesapları ve admin
-paneli uçlarını sunan API. Frontend `/api` isteklerini Vite proxy ile buraya yönlendirir.
+FastAPI + PostgreSQL ile gözlük kataloğu, öneri kuralları, değerlendirmeler, kullanıcı hesapları, admin
+paneli ve yüz şekli SVM tahmin uçlarını sunan API. Frontend `/api` isteklerini Vite proxy ile buraya yönlendirir.
 
 > Gizlilik: Kamera görüntüsü, yüz noktaları ya da kişisel yüz verisi bu API'ye gönderilmez ve veri tabanında saklanmaz.
+> SVM modunda yalnızca 21 geometrik oran işlenir; saklanmaz ve günlüğe yazılmaz.
 > Hesap tablosu yalnızca e-posta, görünen ad, parola özeti (scrypt), rol ve durum tutar.
 
 ## Gereksinimler
@@ -79,6 +80,47 @@ Oturum ve parola (Aşama 11):
   kullanıldığı için varsayılan `false`).
 
 Frontend geliştirme sunucusu `/api` isteklerini Vite proxy ile `127.0.0.1:8000`'e yönlendirir (CORS gerekmez).
+
+## Yüz şekli SVM servisi (Aşama 14)
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/ml/face-shape/model` | Model durumu, sürüm, sınıflar, 21 özelliğin sırası ve kabul aralıkları, test değerlendirmesi |
+| POST | `/api/ml/face-shape/predict` | `{"features": {21 ad: sayı}, "model_version"?}` → etiket, ikili oylar, ikili karar değerleri |
+
+- **Gönderilen tek veri 21 geometrik orandır** (tarayıcıda çok kareli medyanı alınmış). Görüntü ya da yüz
+  noktası kabul edilmez: şema bilinmeyen alanları (`landmarks` vb.) reddeder. Özellikler veri tabanına yazılmaz,
+  günlüğe yazılmaz; doğrulama hatalarında (422) gönderilen değerler yanıtta geri yansıtılmaz.
+- Özellik **adla** gönderilir; sunucu değerleri eğitimdeki sıraya göre dizer (istemcinin sırası önemsizdir).
+  Eksik/fazla ad, sayı olmayan değer, NaN/Infinity ya da aralık dışı değer → 422. Liste gönderilirse → 422.
+- `model_version` sunucudaki modelle uyuşmazsa → 409 (frontend model bilgisini yeniden yükler).
+- Model yoksa ya da doğrulanamazsa uygulama **çökmez**: `/model` `available: false` ve nedeni döner, `/predict`
+  503 verir; katalog, hesaplar, admin ve tarayıcıdaki geometrik analiz çalışmaya devam eder.
+- Hız sınırı: IP başına dakikada 120 tahmin (yalnızca bellekte). Frontend her karede değil, en az 2 sn arayla ve
+  özellikler değiştiğinde istek gönderir.
+- Yanıt **olasılık içermez** (`probability: null`): SVM kalibre edilmedi. Model 5 sınıflıdır, **elmas yoktur**.
+
+### Model dosyasının kurulumu
+
+Model dosyası (`backend/models/face_shape_svm.json`, ~1,1 MB) eğitim verisinden türetildiği için Git'e
+eklenmez. Depoda yalnızca onu tanımlayan manifest vardır: `app/ml/model_manifest.json` (sürüm, SHA-256, özellik
+sırası, sınıflar, hiperparametreler, test değerlendirmesi).
+
+```bash
+# Aşama 12–13 ortamı ve çıktıları hazırsa (ml/README.md):
+ml/.venv/bin/python -I ml/export_model.py   # proje kökünden
+shasum -a 256 backend/models/face_shape_svm.json   # manifest'teki sha256 ile aynı olmalı
+```
+
+- Biçim JSON'dur (pickle/joblib **değil**): yüklemek kod çalıştırmaz. İçinde StandardScaler ortalama/ölçek
+  değerleri, destek vektörleri, ikili katsayılar ve kesişimler vardır. Tahmin, libsvm'in bire-bir (OvO) oylamasını
+  saf Python ile yeniden uygular (`app/ml/svm.py`); scikit-learn gerekmez.
+- `export_model.py`, dışa aktarılan modelin 4 846 temiz görüntünün tamamında scikit-learn ile aynı etiketi
+  verdiğini doğrular (karar değerleri farkı < 1e-9) ve test için `tests/fixtures/svm_reference.json` üretir.
+- Uygulama açılışta modeli **bir kez** yükler ve şunları denetler: manifest okunabilir, dosya var, SHA-256
+  eşleşiyor, biçim geçerli, sürüm/özellik sırası/sınıflar manifest ile aynı. Herhangi biri tutmazsa model devre
+  dışı kalır ve neden `/api/ml/face-shape/model` yanıtında görünür. Dosyayı değiştirdikten sonra sunucuyu
+  yeniden başlatın.
 
 ## Testler
 ```bash

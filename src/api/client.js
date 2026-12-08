@@ -2,7 +2,9 @@
 //
 // İstekler aynı kökene (/api) gider; geliştirmede Vite bunları backend'e (127.0.0.1:8000) yönlendirir,
 // böylece CORS açmaya gerek kalmaz. Bu modül katalog, değerlendirme, öneri kuralı, hesap ve admin
-// verisi taşır: kamera görüntüsü, yüz noktaları ya da yüz oranları ASLA gönderilmez.
+// verisi taşır: kamera görüntüsü ve yüz noktaları ASLA gönderilmez. Tek istisna (Aşama 14): kullanıcı SVM ya da
+// karşılaştırma modunu seçerse, ML tahmini için yalnızca 21 geometrik oranın çok kareli medyanı gönderilir
+// (api.mlPredict); sunucu bunları saklamaz ve günlüğe yazmaz.
 //
 // Oturum (Aşama 11): sunucu HttpOnly + SameSite=Strict bir çerez verir; tarayıcı bunu aynı kökene giden
 // isteklere kendisi ekler. JavaScript çereze erişemez, anahtar localStorage'a da yazılmaz.
@@ -51,9 +53,12 @@ export function errorMessage(status, body) {
   return `Beklenmeyen yanıt (${status}).`;
 }
 
-async function request(path, { method = 'GET', body, timeout = TIMEOUT_MS, fetchImpl = globalThis.fetch, allowNull = false } = {}) {
+async function request(path, { method = 'GET', body, timeout = TIMEOUT_MS, fetchImpl = globalThis.fetch, allowNull = false, signal } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
+  // Dışarıdan iptal (ör. yeni bir ML isteği eskisinin yerini aldı)
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort);
   let res;
   try {
     res = await fetchImpl(`${BASE}${path}`, {
@@ -64,9 +69,11 @@ async function request(path, { method = 'GET', body, timeout = TIMEOUT_MS, fetch
       signal: controller.signal,
     });
   } catch {
+    if (signal?.aborted) throw new ApiError('İstek iptal edildi.', -1);
     throw new ApiError('Sunucuya ulaşılamadı.', 0);
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
   let data = null;
   try {
@@ -110,6 +117,11 @@ export const api = {
   favorites: (opts) => request('/api/me/favorites', opts),
   addFavorite: (slug, opts) => request(`/api/me/favorites/${enc(slug)}`, { ...opts, method: 'PUT' }),
   removeFavorite: (slug, opts) => request(`/api/me/favorites/${enc(slug)}`, { ...opts, method: 'DELETE' }),
+
+  // ML yüz şekli tahmini (Aşama 14). Özellikler adlarıyla gönderilir; sunucu eğitim sırasına kendisi dizer.
+  mlModel: (opts) => request('/api/ml/face-shape/model', opts),
+  mlPredict: (features, modelVersion, opts) =>
+    request('/api/ml/face-shape/predict', { ...opts, method: 'POST', body: { features, model_version: modelVersion ?? null } }),
 
   // Admin (yalnızca admin rolü; sunucu her istekte yetkiyi yeniden denetler)
   admin: {

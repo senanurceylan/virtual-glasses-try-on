@@ -28,7 +28,9 @@ from face_features import (  # noqa: E402
     measure_face,
     sample_pixels,
     skin_coverage,
+    width_profile,
 )
+from extract_features import extra_features  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -75,6 +77,7 @@ def main() -> None:
             "c": c,
             "angles": euler_from_matrix(mat),
             "forehead": skin_coverage(fh_px, ck_px),
+            "ml": {**m["ratios"], **extra_features(face, img.width, img.height), **width_profile(face, img.width, img.height)},
         }
 
     tmp_in, tmp_out = args.out / "parity_in.json", args.out / "parity_out.json"
@@ -84,6 +87,7 @@ def main() -> None:
 
     diff = {k: 0.0 for k in (*FEATURE_KEYS, "px", "mouth", "asym", "prob", "margin", "yaw", "pitch", "roll", "forehead")}
     label_mismatch = []
+    ml_diff: dict[str, float] = {}
     for key, p in py.items():
         j = js[key]
         for k in FEATURE_KEYS:
@@ -97,6 +101,10 @@ def main() -> None:
             diff[a] = max(diff[a], abs(p["angles"][a] - j["angles"][a]))
         if p["forehead"] is not None or j["forehead"] is not None:
             diff["forehead"] = max(diff["forehead"], abs((p["forehead"] or 0) - (j["forehead"] or 0)))
+        for k, v in p["ml"].items():
+            if k not in j["ml"]:
+                continue  # yalnızca modelin 21 özelliği karşılaştırılır
+            ml_diff[k] = max(ml_diff.get(k, 0.0), abs(float(v) - j["ml"][k]))
         if p["c"]["shape"] != j["shape"]:
             label_mismatch.append(key)
 
@@ -108,8 +116,10 @@ def main() -> None:
         and diff["margin"] <= TOL["prob"]
         and diff["forehead"] <= TOL["skin"]
         and not label_mismatch
+        and len(ml_diff) == 21
+        and all(v <= (TOL["angle_deg"] if k == "A" else TOL["ratio"]) for k, v in ml_diff.items())
     )
-    report = {"n": len(py), "max_abs_diff": diff, "shape_mismatch": label_mismatch, "tolerances": TOL, "pass": ok}
+    report = {"n": len(py), "max_abs_diff": diff, "ml21_max_abs_diff": ml_diff, "ml21_worst": max(ml_diff.values()), "shape_mismatch": label_mismatch, "tolerances": TOL, "pass": ok}
     (args.out / "parity_report.json").write_text(json.dumps(report, indent=2))
     tmp_in.unlink()
     tmp_out.unlink()

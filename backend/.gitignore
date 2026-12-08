@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+
+# Aşama 14: SVM model dosyası (eğitim verisinden türetilir; ml/export_model.py ile üretilir)
+models/

@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     # Admin katalog yönetiminde seçilebilecek 2D gözlük görselleri (frontend public/glasses klasörü).
     glasses_assets_dir: Path = BACKEND_DIR.parent / "public" / "glasses"
 
+    # ML yüz şekli modeli (Aşama 14). Dosya Git'te değildir; kurulum: backend/README.md → "ML modeli".
+    ml_model_path: Path = BACKEND_DIR / "models" / "face_shape_svm.json"
+    ml_rate_limit_per_minute: int = 120
+
 
 @lru_cache
 def get_settings() -> Settings:

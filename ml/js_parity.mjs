@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { classifyFaceShape, measureFace } from '../src/core/faceShape.js';
 import { eulerAngles, matrixFromMediaPipe, rotationFromMatrix } from '../src/core/headPose.js';
 import { skinCoverage } from '../src/core/skinCheck.js';
+import { computeMlFeatures } from '../src/core/faceShapeFeatures.js';
 
 const [input, output] = process.argv.slice(2);
 const samples = JSON.parse(readFileSync(input, 'utf8'));
@@ -27,6 +28,7 @@ const results = samples.map((s) => {
     margin: c.margin,
     angles: eulerAngles(rotationFromMatrix(matrixFromMediaPipe(s.matrix_colmajor))),
     forehead: skinCoverage(s.forehead_rgb, s.cheek_rgb),
+    ml: computeMlFeatures(face, s.width, s.height),
   };
 });
 
