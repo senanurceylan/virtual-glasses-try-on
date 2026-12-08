@@ -11,3 +11,7 @@ for f in mimari:480 er:520 isleme-hatti:430; do n=${f%%:*}; h=${f##*:}
     --screenshot="$PNG/$n.png" "file://$ROOT/docs/diyagramlar/$n.svg" 2>/dev/null; done
 "$VENV/bin/python" scripts/belge_olustur.py docs/teknik-rapor.md docs/teknik-rapor.pdf docs/teknik-rapor.docx "$PNG" \
   "Gerçek Zamanlı Sanal Gözlük Deneme Sistemi — Teknik Rapor"
+# Sunum: docs/sunum-kaynak.html → docs/sunum.pdf (16:9, 16 slayt)
+"$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --allow-file-access-from-files \
+  --print-to-pdf="$ROOT/docs/sunum.pdf" "file://$ROOT/docs/sunum-kaynak.html" 2>/dev/null
+echo "pdf docs/sunum.pdf"

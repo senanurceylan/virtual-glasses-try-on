@@ -29,14 +29,56 @@ Backend: FastAPI + PostgreSQL 16 (SQLAlchemy 2, Alembic, pytest) — ayrıntıla
   kareli medyanı sunucuda işlenir, saklanmaz. Backend kapalıyken geometrik analiz çalışmaya devam eder.
 
 **Belgeler:**
-- [Teknik rapor](docs/teknik-rapor.md)
+- [Teknik rapor](docs/teknik-rapor.md) — [PDF](docs/teknik-rapor.pdf) · [DOCX](docs/teknik-rapor.docx)
+  (yeniden üretmek için: `./scripts/belge_olustur.sh`)
+- [Sunum (16 slayt, PDF)](docs/sunum.pdf) — kaynak: [docs/sunum-kaynak.html](docs/sunum-kaynak.html)
+- [Savunma hazırlık notları](docs/savunma-hazirlik.md)
 - [Ölçüm protokolü](docs/olcum-protokolu.md)
 - [Canlı demo planı](docs/demo-plani.md)
 - [Ham ölçümler](docs/olcumler/)
 - [Aşama 14 gerçek kamera kontrol listesi](docs/asama14-kamera-kontrol.md)
 - [Makine öğrenmesi deney raporu](ml/results/RAPOR.md)
 
-## Kurulum
+## Hızlı başlangıç (kurulu bir bilgisayarda)
+
+```bash
+./scripts/baslat.sh     # ortam kontrolü + PostgreSQL + backend (8000) + frontend (5173) + sağlık kontrolü
+./scripts/durdur.sh     # baslat.sh'nin başlattığı backend ve frontend'i durdurur (--hepsi: 8000/5173'teki her şey)
+```
+
+Betik kurulum yapmaz; eksik bir şey varsa (node_modules, yüz modeli, backend ortamı, `.env`, şema) ne
+yapılacağını yazar. SVM model dosyası yoksa uyarı verir ve geri kalan her şeyi yine başlatır. Günlükler:
+`.run/backend.log`, `.run/frontend.log`. Adresler: uygulama http://localhost:5173, API http://127.0.0.1:8000/docs.
+
+## Başka bir bilgisayarda kurulum (macOS, Homebrew)
+
+1. **Gereksinimler:** Node.js ≥ 20, Python 3.13, PostgreSQL 16 (`brew install node python@3.13 postgresql@16`),
+   Google Chrome.
+2. **Frontend:** `npm install` ve `npm run model` (MediaPipe yüz modeli; ayrıntı aşağıda).
+3. **Veri tabanı:** `brew services start postgresql@16`; ardından bir kullanıcı ile `sanal_gozluk` ve
+   `sanal_gozluk_test` veri tabanlarını oluşturun (`createdb`).
+4. **Backend:** [backend/README.md › Kurulum](backend/README.md#kurulum-backend-klasöründe): sanal ortam,
+   `pip install -r requirements.txt`, `cp .env.example .env` (bağlantı bilgilerini doldurun),
+   `alembic upgrade head`, `python -m app.seed`.
+5. **İlk yönetici hesabı** (parola gizli olarak sorulur, hiçbir dosyaya yazılmaz):
+   `cd backend && .venv/bin/python -m app.create_admin --email <e-posta> --name "<ad>"`
+6. **SVM model dosyası** (`backend/models/face_shape_svm.json`, Git'te yok). İki yol var:
+   - **Kopyalamak:** Dosyayı mevcut bilgisayardan aynı yola kopyalayın ve
+     `shasum -a 256 backend/models/face_shape_svm.json` çıktısının `backend/app/ml/model_manifest.json`
+     içindeki `sha256` ile aynı olduğunu doğrulayın.
+   - **Yeniden üretmek:**
+     1. Veri setini indirin ([ml/README.md › Çalıştırma](ml/README.md#çalıştırma); Kaggle niten19 ya da Hugging
+        Face kopyası, ~670 MB, depo dışında `../veri/niten19/`).
+     2. `ml/.venv` ortamını kurun.
+     3. Sırasıyla `extract_features.py`, `audit.py`, `train.py` ve `export_model.py` betiklerini çalıştırın
+        ([ml/results/RAPOR.md](ml/results/RAPOR.md)).
+
+     `export_model.py` modeli ve manifest'i birlikte yazar. Kütüphane sürümleri farklıysa SHA-256 özeti de
+     değişebilir; bu durumda manifest yeni özeti içerir.
+   - Model olmadan da uygulama çalışır: SVM modu "kullanılamıyor" der, geometrik analiz etkilenmez.
+7. `./scripts/baslat.sh` ile başlatın.
+
+## Kurulum (yalnızca frontend)
 
 Gereksinim: Node.js 20 veya üzeri.
 
@@ -398,8 +440,8 @@ Ayrıntı ve yorumlar: [teknik rapor, Bölüm 13](docs/teknik-rapor.md#13-perfor
 ## Testler
 
 ```bash
-npm test               # 28 dosyada 381 test (Vitest; tarayıcı ve kamera gerekmez)
-cd backend && .venv/bin/pytest   # 180 test (PostgreSQL test veri tabanı gerekir)
+npm test               # 28 dosyada 382 test (Vitest; tarayıcı ve kamera gerekmez)
+cd backend && .venv/bin/pytest   # 12 dosyada 193 test (PostgreSQL test veri tabanı gerekir)
 npm run build          # üretim derlemesi
 npm run bench:filter   # sentetik One Euro benchmark'ı
 ```
@@ -412,6 +454,9 @@ Testler şunları kapsar:
 - Algoritma Modu çizimleri, ölçüm altyapısı, kamera durum makinesi;
 - ekran görüntüsü ve arayüz;
 - backend: katalog, değerlendirmeler, hesaplar, admin, PostgreSQL şeması (pytest);
+- güvenlik: SQL enjeksiyonu denemeleri (giriş, admin araması, yol parametresi), HTML/script içeren yorum ve adların
+  yalnızca veri olarak saklanması, oturum çerezi bayrakları (`HttpOnly`, `SameSite=Strict`, `Path=/api`), yetkisiz
+  ve pasif hesap erişimi;
 - SVM: 21 özelliğin Python ile aynı hesaplandığı (kanonik yüz, 1e-9), özellik sırasının model manifest'iyle aynı
   olduğu, API tahminlerinin eğitimdeki scikit-learn modeliyle aynı olduğu (60 referans girdi), geçersiz / eksik /
   fazla / aralık dışı / NaN özellik, liste hâlinde (sırası belirsiz) gönderim, eksik ya da bozuk model (SHA-256),
@@ -425,8 +470,8 @@ Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir
 
 ## Teknik sınırlamalar
 
-- **Yüz şekli** tahmini prototip oranlara dayanır ve gerçek yüz verisiyle kalibre edilmemiştir. Yüzdeler benzerliktir,
-  doğrulanmış doğruluk oranı değildir.
+- **Yüz şekli (geometrik)** tahmini elle belirlenmiş prototip oranlara dayanır. Aşama 13'te etiketli test kümesinde
+  ölçüldü: makro F1 0,415, doğruluk 0,465. Paneldeki yüzdeler benzerliktir, doğruluk oranı değildir.
 - **Tek yüz** takip edilir. Kadrajda birden fazla kişi varsa ilk algılanan kullanılır.
 - **Işık ve kamera kalitesi** sonucu etkiler: karanlık ortam, arkadan ışık ya da düşük çözünürlük noktaları titretir,
   alın kontrolünü yanıltabilir.
@@ -439,7 +484,8 @@ Sentetik testler algoritmanın tasarlandığı gibi çalıştığını gösterir
   kullandığı için davranışı FPS'ten büyük ölçüde bağımsızdır.
 - **Tarayıcı:** Chrome ile test edildi. Safari ve Firefox'ta `requestVideoFrameCallback` ve WebGL davranışları
   farklılık gösterebilir; kapsamlı olarak denenmedi.
-- **Ekran:** Masaüstü ve tablet (≥ 768 px) için tasarlandı; telefon ekranında çalışır ama düzen sıkışıktır.
+- **Ekran:** Masaüstü ve tablet (≥ 768 px) için tasarlandı. Telefon genişliğinde (375 px) taşma olmadan çalışır;
+  geniş tablolar yatay kaydırılır.
 - **SVM:** Test kümesindeki makro F1 ≈ 0,71 etiket uyumudur, gerçek dünya doğruluğu değildir. Veri seti yalnızca
   kadın ünlülerden oluşur (makyaj, stüdyo ışığı); etiketler gürültülüdür; aynı kişinin fotoğrafları eğitim ve
   testte olabilir. Model tek fotoğrafla değerlendirildi; canlı kameradaki (çok kareli medyan) başarısı ölçülmedi.
@@ -481,10 +527,11 @@ Gözlükler silinmez, pasife alınır: katalogdan ve önerilerden kalkar, yorum 
 - [x] **Aşama 5:** Yüz şekli tahmini ve gözlük önerileri: oranlar, çok kareli tahmin, güvenilirlik kontrolleri, 6 çerçeve (tamamlandı)
 - [x] **Aşama 6:** Profesyonel arayüz: yeni düzen, katalog, kamera durumları, ekran görüntüsü (tamamlandı)
 - [x] **Aşama 7:** Algoritma Modu: landmark bölgeleri, yerleştirme geometrisi, kafa pozu eksenleri, filtre ve yüz şekli görselleştirmesi (tamamlandı)
-- [ ] Aşama 8: Son doğrulama, performans ölçümü ve teknik rapor (ölçümler alındı, rapor hazır; onay bekleniyor)
+- [x] **Aşama 8:** Son doğrulama, performans ölçümü ve teknik rapor (tamamlandı; rapor final sürümde 27 bölüm)
 - [x] **Aşama 9:** Backend: FastAPI + PostgreSQL ile gözlük kataloğu ve öneri kuralları
 - [x] **Aşama 10:** PostgreSQL yönetimi ve frontend–backend entegrasyonu (puan/yorum, katalog API'den)
 - [x] **Aşama 11:** Kullanıcı ve admin sistemi: hesaplar, roller, favoriler, profil, admin paneli (tamamlandı)
 - [x] **Aşama 12:** Yüz şekli veri seti araştırması ve özellik çıkarımı ([ml/README.md](ml/README.md); tamamlandı)
 - [x] **Aşama 13:** Random Forest / SVM eğitimi ve geometrik algoritmayla karşılaştırma ([ml/results/RAPOR.md](ml/results/RAPOR.md); tamamlandı)
 - [x] **Aşama 14:** SVM entegrasyonu (FastAPI servisi, Geometrik / SVM / Karşılaştır modları) ve akademik karşılaştırma paneli (tamamlandı)
+- [x] **Final:** Uçtan uca kontroller, güvenlik testleri, tek komutla başlatma, teknik rapor (PDF/DOCX), sunum ve savunma notları

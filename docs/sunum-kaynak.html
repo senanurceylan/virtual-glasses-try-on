@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<!-- Sunum kaynağı. PDF üretmek için: ./scripts/belge_olustur.sh (ya da Chrome ile docs/sunum-kaynak.html → Yazdır → PDF). -->
+<base href="../">
+<title>Sanal Gözlük Deneme Sistemi — Sunum</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Helvetica Neue', Arial, sans-serif; color: #1b2433; }
+.s { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always; background: #f6f8fb; padding: 56px 72px 48px; }
+.s.dark { background: #13213a; color: #e8eef7; }
+.s h1 { font-size: 44px; margin: 0 0 8px; letter-spacing: -0.5px; }
+.s h2 { font-size: 34px; margin: 0 0 22px; color: #13213a; letter-spacing: -0.3px; }
+.dark h2 { color: #fff; }
+.tag { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #0f9a8f; margin-bottom: 10px; }
+.num { position: absolute; right: 40px; bottom: 22px; font-size: 13px; color: #8a96a8; }
+.foot { position: absolute; left: 72px; bottom: 22px; font-size: 13px; color: #8a96a8; }
+ul { margin: 0; padding-left: 22px; } li { font-size: 21px; line-height: 1.45; margin-bottom: 8px; }
+.cols { display: flex; gap: 36px; } .cols > div { flex: 1; }
+.card { background: #fff; border-radius: 14px; padding: 18px 22px; border: 1px solid #dde3ec; }
+.dark .card { background: #1c2e4d; border-color: #2a4167; }
+.card h3 { margin: 0 0 6px; font-size: 20px; color: #0f9a8f; }
+.card p { margin: 0; font-size: 18px; line-height: 1.5; }
+.big { font-size: 64px; font-weight: 800; color: #0f9a8f; line-height: 1; }
+.lbl { font-size: 16px; color: #5b6778; margin-top: 6px; }
+.dark .lbl { color: #b5c2d6; }
+img.fit { display: block; max-width: 100%; max-height: 520px; margin: 0 auto; object-fit: contain; }
+table { border-collapse: collapse; font-size: 18px; width: 100%; }
+th, td { padding: 8px 12px; border-bottom: 1px solid #d9dee6; text-align: left; }
+th { color: #5b6778; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .5px; }
+tr.hl td { background: #e3f5f3; font-weight: 700; }
+.note { font-size: 15px; color: #5b6778; margin-top: 10px; }
+.warn { border-left: 5px solid #e0912f; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.step { display: flex; align-items: center; gap: 10px; }
+.chip { display:inline-block; background:#0f9a8f; color:#fff; border-radius: 50%; width: 34px; height: 34px; text-align:center; line-height:34px; font-weight:700; font-size:17px; flex: none; }
+code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padding: 1px 5px; border-radius: 4px; }
+.dark code { background: #24395c; }
+</style></head><body>
+
+<!-- 1 -->
+<section class="s dark">
+  <div style="margin-top:150px">
+    <div class="tag">Görüntü İşleme Dersi · Dönem Projesi</div>
+    <h1 style="font-size:58px">Sanal Gözlük Deneme Sistemi</h1>
+    <p style="font-size:24px;color:#b5c2d6;max-width:900px;line-height:1.45">Tarayıcıda gerçek zamanlı yüz noktası tespiti, 2D/3D gözlük yerleştirme ve
+    kendi eğittiğimiz SVM ile yüz şekli sınıflandırması</p>
+  </div>
+  <div class="foot" style="color:#b5c2d6">React · MediaPipe Face Landmarker · three.js · FastAPI · PostgreSQL · scikit-learn</div>
+  <div class="num">1</div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <div class="tag">Amaç</div><h2>Problem ve hedef</h2>
+  <div class="cols">
+    <div><ul>
+      <li>Kullanıcı kamerasında gözlüğü <b>canlı</b> görmek: yüz döndükçe, yaklaştıkça gözlük takip etmeli</li>
+      <li>Yüz şekline göre <b>çerçeve önerisi</b>: kural tabanlı ölçüm + eğitilmiş model</li>
+      <li><b>Gizlilik:</b> kamera görüntüsü cihazdan çıkmaz; sunucuya yalnızca 21 sayı gider</li>
+      <li>Algoritmaların içini gösteren bir <b>Algoritma Modu</b> (eğitim amaçlı)</li>
+    </ul></div>
+    <div class="grid2" style="flex:0.9">
+      <div class="card"><div class="big">478</div><div class="lbl">yüz noktası / kare</div></div>
+      <div class="card"><div class="big">30</div><div class="lbl">FPS (kamera sınırı)</div></div>
+      <div class="card"><div class="big">21</div><div class="lbl">özellik → SVM</div></div>
+      <div class="card"><div class="big">575</div><div class="lbl">otomatik test</div></div>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <div class="tag">Mimari</div><h2>Sistem mimarisi</h2>
+  <img class="fit" style="max-height:540px" src="docs/diyagramlar/mimari.svg">
+  <div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <div class="tag">Görüntü işleme</div><h2>Kare başına işleme hattı</h2>
+  <img class="fit" style="max-height:540px" src="docs/diyagramlar/isleme-hatti.svg">
+  <div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <div class="tag">Görüntü işleme</div><h2>MediaPipe 478 nokta → 2D afin yerleştirme</h2>
+  <div class="cols">
+    <div><ul>
+      <li><b>Face Landmarker</b> (hazır, önceden eğitilmiş model) her karede 478 3B nokta verir</li>
+      <li>Göz <b>köşelerinden</b> göz merkezleri → aradaki mesafe <code>d</code> ve eğim <code>θ = atan2(Δy, Δx)</code></li>
+      <li>Gözlük görseli <b>afin dönüşümle</b> ölçeklenir, döndürülür, ötelenir: <code>[x' y']ᵀ = R(θ)·S·[x y]ᵀ + t</code></li>
+      <li><b>One Euro filtresi:</b> yavaş harekette çok yumuşatır (titreme ↓), hızlı harekette az yumuşatır (gecikme ↓)</li>
+    </ul></div>
+    <div style="flex:0.75;display:flex;flex-direction:column;gap:14px">
+      <div class="card step"><span class="chip">1</span><p>Kamera karesi → <b>478 nokta</b> (x, y, z)</p></div>
+      <div class="card step"><span class="chip">2</span><p>Göz köşeleri → merkezler, <b>d</b>, <b>θ</b></p></div>
+      <div class="card step"><span class="chip">3</span><p><b>One Euro</b> ile konum, ölçek, açı süzülür</p></div>
+      <div class="card step"><span class="chip">4</span><p><b>Afin matris</b> → gözlük görseli kameranın üstüne çizilir</p></div>
+      <p class="note">Algoritma Modu bu adımları canlı görüntü üzerinde çizer ve afin matrisi panelde gösterir.</p>
+    </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="s">
+  <div class="tag">Görüntü işleme</div><h2>3D mod: kafa pozu ve örtme (occlusion)</h2>
+  <div class="grid3">
+    <div class="card"><h3>Kafa pozu</h3><p>MediaPipe'ın 4×4 yüz dönüşüm matrisinden yaw / pitch / roll. three.js gözlük modeli bu matrisle hizalanır.</p></div>
+    <div class="card"><h3>Örtme</h3><p>Görünmez yüz ağı ve kafa elipsoidi yalnızca derinlik tamponuna yazılır; sap kafanın arkasına geçince gizlenir.</p></div>
+    <div class="card"><h3>Filtreleme</h3><p>Poz da One Euro ile süzülür. Gri halka = ham ölçüm, yeşil = filtrelenmiş (Algoritma Modu'nda görünür).</p></div>
+  </div>
+  <div class="card warn" style="margin-top:28px"><p><b>Sınırlama:</b> örtme kaba bir geometriyle yapılıyor (saç, kulak modeli yok). 3D mod canlı kamerada elle denetlenmeli; bu sunumda kamera ekran görüntüsü yok.</p></div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="s">
+  <div class="tag">Görüntü işleme</div><h2>Geometrik yüz şekli analizi (kural tabanlı)</h2>
+  <div class="cols">
+    <div><ul>
+      <li>Alın, elmacık, çene genişliği ve yüz uzunluğu noktalardan ölçülür</li>
+      <li>Hepsi <b>elmacık genişliğine bölünür</b> → kameraya uzaklıktan bağımsız oranlar</li>
+      <li>Altı prototiple uzaklık karşılaştırılır; kalite kapıları: baş dönük, ağız açık, yüz küçükse ölçüm alınmaz</li>
+      <li>Birden çok kare biriktirilip medyan alınır</li>
+    </ul></div>
+    <div class="card" style="flex:0.8;align-self:flex-start"><h3>Test sonucu (969 görüntü)</h3>
+      <p style="font-size:20px">Makro F1 <b>0.415</b> · doğruluk <b>0.465</b></p>
+      <p class="note">Geometrik yöntem tek fotoğrafta, canlı akış için tasarlandı; bu nedenle taban çizgisi olarak kullanıldı. Model ya da sunucu yoksa uygulama yine bu yöntemle çalışır.</p></div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="s">
+  <div class="tag">Makine öğrenmesi</div><h2>Veri seti ve bölme</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Adım</th><th>Görüntü</th></tr>
+        <tr><td>Ham veri (Kaggle niten19, CC0)</td><td>5000</td></tr>
+        <tr><td>Okunamayan</td><td>−2</td></tr>
+        <tr><td>Etiket çakışan</td><td>−20</td></tr>
+        <tr><td>Yinelenen</td><td>−132</td></tr>
+        <tr class="hl"><td>Temiz veri</td><td>4846</td></tr>
+        <tr><td>Geliştirme / Test</td><td>3877 / 969</td></tr>
+      </table>
+    </div>
+    <div><ul>
+      <li>5 sınıf: kalp, uzun, oval, yuvarlak, kare (<b>elmas yok</b>: veri setinde bu sınıf yok)</li>
+      <li><b>Kişi sızıntısını önleme:</b> aynı kişiye benzeyen görüntüler (nokta RMS ≤ 0.0065) gruplanıp aynı tarafa konuldu</li>
+      <li>Test kümesine model seçimi bitene kadar dokunulmadı (iç içe çapraz doğrulama)</li>
+    </ul></div>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="s">
+  <div class="tag">Makine öğrenmesi</div><h2>21 özellik · Random Forest ve SVM (RBF)</h2>
+  <div class="grid3">
+    <div class="card"><h3>A — 5 özellik</h3><p>Uygulamanın mevcut oranları</p></div>
+    <div class="card"><h3>B — 11 özellik</h3><p>A + 6 yeni oran</p></div>
+    <div class="card"><h3>C — 21 özellik</h3><p>B + 10 yükseklikte yüz genişliği profili (w05…w95)</p></div>
+  </div>
+  <div class="cols" style="margin-top:26px">
+    <div><ul>
+      <li><b>Random Forest:</b> çok sayıda karar ağacının oylaması</li>
+      <li><b>SVM (RBF):</b> sınıflar arasına en geniş boşluklu sınırı çizer; RBF çekirdeği eğri sınırlara izin verir</li>
+    </ul></div>
+    <div><ul>
+      <li>Hiperparametreler iç içe gruplu CV ile seçildi (dış 5, iç 3 kat) (seçilen: C = 30, γ = 0.25/21)</li>
+      <li>Seçim ölçütü: <b>makro F1</b> (her sınıfa eşit ağırlık)</li>
+    </ul></div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <div class="tag">Sonuçlar</div><h2>Test kümesinde karşılaştırma (n = 969)</h2>
+  <div class="cols">
+    <div style="flex:1.1">
+      <table>
+        <tr><th>Yöntem</th><th>Makro F1</th><th>Doğruluk</th></tr>
+        <tr><td>Çoğunluk sınıfı</td><td>0.067</td><td>0.201</td></tr>
+        <tr><td>Geometrik (kural)</td><td>0.415</td><td>0.465</td></tr>
+        <tr><td>RF · 21 özellik</td><td>0.672</td><td>0.675</td></tr>
+        <tr><td>SVM · 5 özellik</td><td>0.609</td><td>0.616</td></tr>
+        <tr><td>SVM · 11 özellik</td><td>0.696</td><td>0.700</td></tr>
+        <tr class="hl"><td>SVM (RBF) · 21 özellik</td><td>0.705</td><td>0.709</td></tr>
+      </table>
+      <p class="note">%95 güven aralığı (grup bootstrap, 2000): makro F1 0.675–0.732. McNemar: SVM ≠ geometrik (p ≈ 1e−33), SVM ≠ RF (p ≈ 0.007).</p>
+    </div>
+    <div><img class="fit" style="max-height:470px" src="ml/results/figures/01_model_karsilastirma.png"></div>
+  </div>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="s">
+  <div class="tag">Sonuçlar</div><h2>SVM karışıklık matrisi ve sınıf bazında F1</h2>
+  <div class="cols">
+    <div><img class="fit" style="max-height:500px" src="ml/results/figures/02c_karisiklik_svm.png"></div>
+    <div style="flex:0.7">
+      <table>
+        <tr><th>Sınıf</th><th>F1</th></tr>
+        <tr><td>Uzun (oblong)</td><td>0.877</td></tr>
+        <tr><td>Kare</td><td>0.779</td></tr>
+        <tr><td>Yuvarlak</td><td>0.707</td></tr>
+        <tr><td>Kalp</td><td>0.624</td></tr>
+        <tr><td>Oval</td><td>0.536</td></tr>
+      </table>
+      <p class="note">Oval, diğer sınıfların "ortası" olduğu için en çok karışan sınıf. En etkili özellikler (permütasyon): L, A, C.</p>
+    </div>
+  </div>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="s">
+  <div class="tag">Entegrasyon</div><h2>Canlı uygulamada SVM</h2>
+  <div class="cols">
+    <div><ul>
+      <li>Tarayıcı, biriktirilen ölçümlerden <b>21 sayı</b> çıkarır ve <code>POST /api/ml/face-shape/predict</code> ile gönderir</li>
+      <li>Sunucu JSON model dosyasını (SHA-256 manifest ile doğrulanmış) yükler; saf Python OvO SVM, ~0.26 ms</li>
+      <li>Üç mod: <b>Geometrik</b> · <b>SVM</b> · <b>Karşılaştır</b></li>
+      <li>Yüzde güven gösterilmez; yalnızca ikili oylar gösterilir (SVM olasılık vermez)</li>
+      <li>Sunucu ya da model yoksa geometrik analiz çalışmaya devam eder</li>
+    </ul></div>
+    <div style="flex:0.85"><img class="fit" style="max-height:480px;border-radius:12px" src="docs/ekran-goruntuleri/03c-yuz-analizi-karsilastir.jpg"></div>
+  </div>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 -->
+<section class="s">
+  <div class="tag">Destekleyici bileşenler</div><h2>Backend, veri tabanı, kullanıcı ve yönetici</h2>
+  <div class="cols"><div><ul>
+      <li><b>FastAPI</b> + SQLAlchemy 2 + Alembic, <b>PostgreSQL 16</b></li>
+      <li>Katalog, kurallar, hesap (scrypt parola, HttpOnly çerez), favoriler, yorumlar</li>
+    </ul></div><div><ul>
+      <li>Yönetici paneli: genel bakış, katalog, kullanıcılar, yorum denetimi</li>
+      <li>Ekran görüntüleri ayrı test veri tabanındaki demo hesaplarla alındı</li>
+    </ul></div></div>
+  <div style="height:300px;overflow:hidden;border-radius:12px;margin-top:14px;border:1px solid #dde3ec"><img style="width:100%;display:block" src="docs/ekran-goruntuleri/06-admin-3.jpg"></div>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 -->
+<section class="s">
+  <div class="tag">Doğrulama</div><h2>Testler ve güvenlik</h2>
+  <div class="grid3">
+    <div class="card"><div class="big">382</div><div class="lbl">frontend testi (Vitest, 28 dosya)</div></div>
+    <div class="card"><div class="big">193</div><div class="lbl">backend testi (pytest, 12 dosya)</div></div>
+    <div class="card"><div class="big">5.7e−14</div><div class="lbl">tarayıcı ↔ Python özellik farkı (en kötü)</div></div>
+  </div>
+  <div class="cols" style="margin-top:26px"><div><ul>
+    <li>SQL enjeksiyonu, XSS, çerez bayrakları, yetki denetimleri için davranış testleri</li>
+    <li>Gizlilik testi: SVM isteği yalnızca 21 sayı ve model sürümü taşır</li>
+    <li>Kamera ile canlı deneme <b>otomatik test edilemez</b>; elle kontrol listesi var</li>
+  </ul></div><div><ul>
+    <li>Aynı 21 özellik tarayıcıda (JS) ve eğitimde (Python) ayrı hesaplanır; eşleşme testleri farkın ihmal edilebilir olduğunu doğrular</li>
+    <li>Ana veri tabanına dokunmadan, ayrı test veri tabanında uçtan uca deneme</li>
+  </ul></div></div>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 -->
+<section class="s">
+  <div class="tag">Dürüstlük</div><h2>Sınırlamalar</h2>
+  <div class="grid2">
+    <div class="card warn"><h3>Veri</h3><p>Yalnızca ünlü kadın fotoğrafları; etiketler gürültülü; elmas sınıfı yok.</p></div>
+    <div class="card warn"><h3>%70.9'un anlamı</h3><p>Model, veri setindeki etiketlerle <b>%70.9 uyuşuyor</b>; bu "gerçek yüz şeklini %70.9 doğru bilir" demek değil.</p></div>
+    <div class="card warn"><h3>Sızıntı</h3><p>Kişi kimliği yok; benzer görüntüler noktalarla gruplandı, ama sızıntı tamamen dışlanamaz.</p></div>
+    <div class="card warn"><h3>Tek foto ↔ canlı</h3><p>Model tek fotoğrafla eğitildi; canlı akıştaki başarısı ölçülmedi. Performans tek cihazda (MacBook Air M2) ölçüldü.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px;background:#e3f5f3;border-color:#bfe6e1"><p><b>Bu yüzden uygulamada:</b> SVM sonucu "öneri" olarak sunulur, yüzde güven gösterilmez, geometrik sonuçla yan yana karşılaştırılabilir ve arayüzde bu sınırlamalar yazılıdır.</p></div>
+  <div class="num">15</div>
+</section>
+
+<!-- 16 -->
+<section class="s dark">
+  <div class="tag">Sonuç</div><h2>Özet ve canlı demo</h2>
+  <div class="cols">
+    <div><ul>
+      <li>Gerçek zamanlı 2D/3D gözlük yerleştirme, tarayıcıda, görüntü cihazdan çıkmadan</li>
+      <li>Kendi eğittiğimiz SVM: geometrik yöntemden belirgin biçimde iyi (makro F1 0.415 → 0.705)</li>
+      <li>Algoritma Modu ile her adım görünür; 575 otomatik test</li>
+    </ul></div>
+    <div class="card"><h3>Demo akışı (≈5 dk)</h3><p>
+      1 · 2D yerleştirme, baş hareketi<br>2 · Algoritma Modu: noktalar, d, θ, afin<br>3 · 3D poz ve örtme<br>
+      4 · Yüz şekli: Geometrik → SVM → Karşılaştır<br>5 · Hesap, favori, yönetici paneli</p></div>
+  </div>
+  <div class="foot" style="color:#b5c2d6">Başlatma: <code>./scripts/baslat.sh</code> · http://localhost:5173</div>
+  <div class="num">16</div>
+</section>
+</body></html>
