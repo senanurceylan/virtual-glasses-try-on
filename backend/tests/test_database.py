@@ -12,8 +12,8 @@ from tests.conftest import alembic_config
 def test_seed_is_idempotent(db):
     for _ in range(2):
         counts = run_seed(db)
-    assert counts == {"glasses": 6, "recommendation_rules": 4}
-    assert db.scalar(select(func.count(func.distinct(Glasses.slug)))) == 6
+    assert counts == {"glasses": 12, "recommendation_rules": 4}
+    assert db.scalar(select(func.count(func.distinct(Glasses.slug)))) == 12
 
 
 def test_seed_keeps_reviews(db):
@@ -79,7 +79,7 @@ def test_migration_0002_keeps_existing_data(engine, test_url):
         conn.execute(text("INSERT INTO reviews (glasses_id, rating, comment) VALUES (:g, 4, 'eski anonim')"), {"g": gid})
     command.upgrade(cfg, "head")
     with engine.begin() as conn:
-        assert conn.execute(text("SELECT count(*) FROM glasses WHERE is_active")).scalar_one() == 6
+        assert conn.execute(text("SELECT count(*) FROM glasses WHERE is_active")).scalar_one() == 12
         row = conn.execute(text("SELECT user_id, comment FROM reviews")).one()
         assert row == (None, "eski anonim")
         conn.execute(text("DELETE FROM reviews"))
@@ -131,5 +131,5 @@ def test_migration_downgrade_and_upgrade(engine, test_url):
     assert set(inspect(engine).get_table_names()) <= {"alembic_version"}
     command.upgrade(cfg, "head")
     with Session(engine) as s:
-        assert run_seed(s) == {"glasses": 6, "recommendation_rules": 4}
+        assert run_seed(s) == {"glasses": 12, "recommendation_rules": 4}
         assert s.scalar(select(func.count()).select_from(RecommendationRule)) == 4

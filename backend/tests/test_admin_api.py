@@ -45,8 +45,8 @@ def test_stats(admin_client, user_client):
         "users_total": 2,
         "users_active": 2,
         "admins": 1,
-        "glasses_total": 6,
-        "glasses_active": 6,
+        "glasses_total": 12,
+        "glasses_active": 12,
         "reviews_total": 2,
         "average_rating": 4.5,
         "favorites_total": 1,
@@ -69,7 +69,7 @@ def test_create_glasses_appears_in_public_catalog(admin_client, client):
     g = r.json()
     assert g["modes"] == ["2d", "3d"]
     assert g["anchors"] == {"right": {"x": 330, "y": 200}, "left": {"x": 870, "y": 200}}  # 2D PNG sözleşmesi
-    assert g["sort_order"] == 7 and g["is_active"] is True
+    assert g["sort_order"] == 13 and g["is_active"] is True
     assert "teardrop" not in g["lens"]  # boş isteğe bağlı alan saklanmaz
     catalog = client.get("/api/catalog").json()
     assert catalog[-1]["slug"] == "green-round"

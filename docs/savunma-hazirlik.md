@@ -239,7 +239,7 @@ enjeksiyonu testlerle denendi.
 - **Gizlilik odaklı tasarım:** Sunucuya yalnızca 21 sayı gider. Bu bir testle de doğrulanıyor.
 - **Dürüst değerlendirme:** Geometrik yöntemin ölçülen başarısı (0.415) ve SVM'in sınırlamaları gizlenmeden
   raporlandı.
-- **Test kapsamı:** 575 otomatik test (frontend 382, backend 193).
+- **Test kapsamı:** 599 otomatik test (frontend 406, backend 193).
 
 ### 21. Hangi kısımlar hazır model, hangileri kendi eğittiğiniz model?
 
@@ -266,4 +266,5 @@ enjeksiyonu testlerle denendi.
 | SVM hiperparametreleri | C = 30, γ = 0.25/21, 2508 destek vektörü |
 | SVM tek tahmin | ≈ 0.26 ms |
 | JS ↔ Python özellik farkı | en fazla 5.7 × 10⁻¹⁴ |
-| Testler | 575 (frontend 382, backend 193) |
+| Testler | 599 (frontend 406, backend 193) |
+| Gözlük kataloğu | 12 parametrik model (2D + 3D) |

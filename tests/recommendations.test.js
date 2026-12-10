@@ -42,8 +42,9 @@ describe('recommendFrames — öneri puanı', () => {
     expect(all('round').at(-1)).toBe('round-gold');
   });
 
-  it('kare yüz → yuvarlak çerçeve ilk üçte, kare çerçeve en sonda', () => {
-    expect(top3('square')).toContain('round-gold');
+  it('kare yüz → yuvarlak/oval çerçeve ilk üçte, kare çerçeve en sonda', () => {
+    const soft = FRAME_STYLES.filter((s) => s.traits.angularity <= 0.1).map((s) => s.id);
+    expect(top3('square').some((id) => soft.includes(id))).toBe(true);
     expect(all('square').at(-1)).toBe('square-tortoise');
   });
 
@@ -53,8 +54,13 @@ describe('recommendFrames — öneri puanı', () => {
   });
 
   it('uzun yüz → derin camlar önde, sığ dikdörtgen en sonda', () => {
-    expect(top3('oblong')).toEqual(expect.arrayContaining(['round-gold', 'aviator-silver']));
-    expect(all('oblong').at(-1)).toBe('rectangle-navy');
+    // ilk üçün hepsi derin camlı (yükseklik / genişlik ≥ 0.85); en derin cam (round-gold) aralarında
+    const depth = Object.fromEntries(FRAME_STYLES.map((st) => [st.id, st.lens.height / st.lens.width]));
+    expect(top3('oblong')).toContain('round-gold');
+    for (const id of top3('oblong')) expect(depth[id]).toBeGreaterThanOrEqual(0.85);
+    // en sığ (yükseklik / genişlik oranı en küçük) cam en sonda
+    const shallowest = [...FRAME_STYLES].sort((a, b) => a.lens.height / a.lens.width - b.lens.height / b.lens.width)[0];
+    expect(all('oblong').at(-1)).toBe(shallowest.id);
   });
 
   it('elmas yüz → üst kenarı vurgulu cat-eye önde', () => {

@@ -81,7 +81,7 @@ Sistem, kullanıcının kamera görüntüsünü yalnızca istemci tarafında iş
   eğitilip geometrik algoritmayla aynı test kümesinde karşılaştırılmıştır. Seçilen SVM, FastAPI'de ayrı bir
   servis olarak çalışır; tarayıcı yalnızca 21 oranın çok kareli medyanını gönderir.
 
-İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 382 frontend + 193 backend testi; Bölüm 22). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
+İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 406 frontend + 193 backend testi; Bölüm 22). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
 çıkarımı) yapılan üç tekrarlı ölçümde tüm senaryolarda ortalama hız yaklaşık 30 FPS'tir. Bu değer kameranın kare
 hızı sınırıdır. Ortalama kare işleme süresi 16,6–17,3 ms arasındadır ve bu sürenin %94–98'ini yüz noktası
 tespiti oluşturur.
@@ -475,8 +475,11 @@ elmacık     = (0,797 − (F + J)/2) / 0,035
 ```
 
 **Çerçeve nitelikleri:** köşelilik ∈ [0, 1], üst ağırlık, alt ağırlık ve cam derinliği (yükseklik/genişlik).
-Altı çerçeve tek bir parametrik tanımdan (süper elips cam ve kenar parametreleri) hem 2D görsel hem 3D model
-olarak üretilir: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye.
+On iki çerçeve tek bir parametrik tanımdan (süper elips cam ve kenar parametreleri) hem 2D görsel hem 3D model
+olarak üretilir: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye, Oval, Büyük Kare, Panto, İnce Dikdörtgen,
+Kedi Gözü ve Yuvarlak Kemik. Son altısı teslim aşamasında aynı parametrik altyapıyla eklenmiştir; öneri
+nitelikleri (köşelilik, üst/alt ağırlık) diğerleriyle aynı ölçekte elle atanmıştır ve gerçek kullanıcı verisiyle
+doğrulanmamıştır.
 
 **Kurallar** (puan = 50 + 18·Σ ağırlık·katkı, [0, 100] ile sınırlı):
 
@@ -905,8 +908,9 @@ cd backend && .venv/bin/python -m app.create_admin --email <e-posta> --name "<ad
 ### 22.1 Otomatik testler [Sentetik]
 
 `npm test` ile ilk sürümde 23 dosyada **312 test** çalışıyordu (31.10.2026). Son durumda (Aralık 2026)
-28 dosyada **382 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) 12 dosyada **193 test** vardır (toplam 575);
-hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı değişmeden geçer.
+28 dosyada **406 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) 12 dosyada **193 test** vardır (toplam 599);
+hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı geçer. Katalog 6'dan 12 gözlüğe çıkarılınca
+yalnızca gözlük sayısını ve sıralamasını sabit olarak bekleyen beklentiler yeni sayıya göre güncellenmiştir (Bölüm 22.5).
 
 | Alan | Dosyalar (test sayısı) |
 |---|---|
@@ -915,7 +919,7 @@ hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı de�
 | 2D geometri | eyeGeometry (15), glassesRenderer (3) |
 | 3D poz ve model | headPose (17), glassesModel3D (10), occluders (4) |
 | Stabilizasyon | oneEuroFilter (24), stabilizer (10) |
-| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (41; ten kontrolü testleri dahil) |
+| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (65; ten kontrolü testleri dahil, her çerçeve için 3D model testleri) |
 | Algoritma Modu | algorithmMode (34) |
 | Ölçüm altyapısı | benchmark (18), perfMonitor (7) |
 | Arayüz ve ekran görüntüsü | ui (18), snapshot (7) |
@@ -1001,6 +1005,21 @@ Aralık 2026'da MacBook Air M2 üzerinde, çalışan frontend + backend + Postgr
 **Yapılamayanlar:** Bu ortamda kamera erişimi olmadığından gerçek kamerayla SVM modundaki FPS, canlı yüz şekli
 sonuçları ve kamera üzerindeki görseller bu kontrollere dahil değildir; kullanıcı kontrol listesi:
 `docs/asama14-kamera-kontrol.md`.
+
+### 22.5 Katalog genişletmesi (12 gözlük)
+
+Teslim aşamasında katalog 6'dan 12 modele çıkarılmıştır. Yeni modeller `src/core/frameStyles.js` içinde
+tanımlanıp `npm run glasses` ile PNG'ye çevrilmiş, `node backend/scripts/export_frontend_data.mjs` ile seed
+dosyasına aktarılmış ve `python -m app.seed` ile veri tabanına eklenmiştir. Seed slug üzerinden ekle/güncelle yaptığı için
+mevcut kayıtlar ve yorumlar etkilenmez; işlem öncesinde ana veri tabanının yedeği alınmıştır. Mevcut altı PNG
+yeniden üretimde bayt bayt aynı kalmıştır.
+
+Güncellenen test beklentileri yalnızca katalog büyüklüğüne bağlı olanlardır: kart sayısı (6 → 12), seed ve
+istatistik sayıları, katalog sırası ve admin panelinden eklenen gözlüğün sıra numarası (7 → 13). İki öneri testi
+sabit model adı yerine aynı özelliği denetleyecek biçimde genelleştirilmiştir: "kare yüzde ilk üçte yumuşak
+hatlı (köşelilik ≤ 0,1) bir çerçeve bulunur" ve "uzun yüzde en sığ camlı çerçeve en sondadır, ilk üçün hepsi
+derin camlıdır (yükseklik/genişlik ≥ 0,85)". Yeni modellerin kameradaki 2D/3D oturuşu gerçek kamerayla ayrıca
+kontrol edilmelidir.
 
 ## 23. Güvenlik ve gizlilik
 
@@ -1236,7 +1255,7 @@ doi:10.17487/RFC7914.
 ```bash
 npm install
 npm run model          # MediaPipe model dosyası (WASM dosyaları dev/build öncesi otomatik kopyalanır)
-npm test               # 382 frontend testi
+npm test               # 406 frontend testi
 npm run bench:filter   # sentetik filtre benchmark'ı
 node scripts/summarize-measurements.mjs   # gerçek ölçüm tabloları (docs/olcumler)
 

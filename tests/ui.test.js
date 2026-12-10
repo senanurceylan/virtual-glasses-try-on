@@ -43,10 +43,11 @@ describe('uygulama iskeleti', () => {
 describe('gözlük kataloğu', () => {
   const recs = recommendFrames(SHAPES.heart.proto, FRAME_STYLES, 3);
 
-  it('altı model kart olarak listelenir', () => {
+  it('on iki model kart olarak listelenir', () => {
     const out = html(h(GlassesCatalog, { recommendations: [], selectedId: 'classic-black', onSelect: () => {} }));
-    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(6);
-    for (const name of ['Wayfarer', 'Yuvarlak', 'Kare', 'Dikdörtgen', 'Aviator', 'Cat-eye']) expect(out).toContain(name);
+    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(12);
+    for (const name of ['Wayfarer', 'Yuvarlak', 'Kare', 'Dikdörtgen', 'Aviator', 'Cat-eye', 'Oval', 'Büyük Kare', 'Panto', 'İnce Dikdörtgen', 'Kedi Gözü', 'Yuvarlak Kemik'])
+      expect(out).toContain(name);
   });
 
   it('seçili model işaretli (aria-checked) ve tek', () => {

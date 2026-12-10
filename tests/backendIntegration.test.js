@@ -131,7 +131,7 @@ describe('arayüz', () => {
     const out = html(h(GlassesCatalog, { recommendations: [], selectedId: 'classic-black', onSelect: () => {}, catalog: GLASSES, ratings }));
     expect(out).toContain('★ 4.3 · 4 değerlendirme');
     expect(out).toContain('Henüz değerlendirme yok');
-    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(6);
+    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(12);
   });
 
   it('backend kapalıyken anlaşılır uyarı; açıkken uyarı yok', () => {

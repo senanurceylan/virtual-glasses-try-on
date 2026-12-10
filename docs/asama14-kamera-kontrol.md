@@ -5,6 +5,8 @@ Chrome, `http://localhost:5173`, backend açık (`uvicorn`), Algoritma Modu aç�
 
 ## 1. Temel çalışma
 - [ ] Kamera açılıyor; 2D/3D gözlük, One Euro filtresi ve katalog önceki gibi çalışıyor.
+- [ ] Katalogdaki yeni 6 model (Oval, Büyük Kare, Panto, İnce Dikdörtgen, Kedi Gözü, Yuvarlak Kemik) hem 2D hem 3D modda
+      göz hizasına oturuyor; 3D'de saplar başı çevirince kafanın arkasında gizleniyor.
 - [ ] Yüz analizi → **Geometrik**: sonuç ve öneriler önceki davranışla aynı.
 - [ ] **SVM (ML)**: ~30 geçerli kareden sonra (birkaç saniye) "SVM tahmini (5 sınıf)" ve "x/4" oy çubukları görünüyor;
       **yüzde (%) gösterilmiyor**.

@@ -7,6 +7,12 @@ EXPECTED_ORDER = [
     "rectangle-navy",
     "aviator-silver",
     "cat-eye-burgundy",
+    "oval-silver",
+    "oversized-black",
+    "panto-honey",
+    "slim-rectangle-black",
+    "cat-eye-black",
+    "round-tortoise",
 ]
 
 

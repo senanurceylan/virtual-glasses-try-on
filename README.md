@@ -16,7 +16,7 @@ Backend: FastAPI + PostgreSQL 16 (SQLAlchemy 2, Alembic, pytest) — ayrıntıla
 - **3D gözlük:** Kafa pozu, piksel ölçekli ortografik kamera, yüz ağı + kafa elipsoidi ile occlusion.
 - **Stabilizasyon:** One Euro filtresi; ham/filtreli karşılaştırma ve canlı titreme ölçümü.
 - **Yüz şekli (yaklaşık):** Normalize oranlar, çok kareli medyan, altı güvenilirlik koşulu, altı şekil prototipi.
-- **Öneri:** Altı parametrik çerçeve; oranlara dayalı, gerekçeli ve sezgisel öneri puanı.
+- **Öneri:** On iki parametrik çerçeve; oranlara dayalı, gerekçeli ve sezgisel öneri puanı.
 - **Algoritma Modu:** İşlem adımları kamera üzerinde canlı (noktalar, geometri, eksenler, filtre, ölçü çizgileri).
 - **Ölçüm:** Gerçek kamera performans protokolü; JSON/CSV dışa aktarma.
 - **Ekran görüntüsü:** Önizleme ve yerel indirme.
@@ -284,7 +284,16 @@ Yüz oranlarından dört tanımlayıcı (uzunluk, köşelilik, üst ağırlık, 
 
 ### Çerçeveler
 
-Altı model var: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye. Hepsi `src/core/frameStyles.js`'teki tek bir parametrik tanımdan (süperelips cam hattı + değiştiriciler) üretilir. Bu tanım `npm run glasses` ile 2D PNG'ye, Three.js ile 3D modele dönüşür. Bu yüzden her model iki modda da aynı ölçülerle denenebilir.
+On iki model var: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye, Oval, Büyük Kare, Panto, İnce Dikdörtgen, Kedi Gözü, Yuvarlak Kemik. Hepsi `src/core/frameStyles.js`'teki tek bir parametrik tanımdan (süperelips cam hattı + değiştiriciler) üretilir. Bu tanım `npm run glasses` ile 2D PNG'ye, Three.js ile 3D modele dönüşür. Bu yüzden her model iki modda da aynı ölçülerle denenebilir.
+
+**Yeni model eklemek:**
+
+1. `src/core/frameStyles.js` dosyasındaki `FRAME_STYLES` listesine bir tanım ekleyin: cam genişliği ve yüksekliği, köşelilik `p`, `topFlare`, `catLift`, `teardrop`, köprü, çerçeve kalınlığı, malzeme, renk ve öneri nitelikleri. Kimliğinde `tortoise` geçen modeller kemik desenli çizilir.
+2. `npm run glasses` ile görseli üretin.
+3. `node backend/scripts/export_frontend_data.mjs` ile seed dosyasını güncelleyin.
+4. `cd backend && .venv/bin/python -m app.seed` ile veri tabanına ekleyin. Mevcut kayıtlar silinmez.
+
+Çerçevenin dış kenarı ile menteşe, 1200 px genişliğindeki görselin içinde kalmalıdır: yarı genişlik ve menteşe payı yaklaşık 7 cm'yi geçmemeli.
 
 ### Sınırlamalar
 
@@ -440,7 +449,7 @@ Ayrıntı ve yorumlar: [teknik rapor, Bölüm 13](docs/teknik-rapor.md#13-perfor
 ## Testler
 
 ```bash
-npm test               # 28 dosyada 382 test (Vitest; tarayıcı ve kamera gerekmez)
+npm test               # 28 dosyada 406 test (Vitest; tarayıcı ve kamera gerekmez)
 cd backend && .venv/bin/pytest   # 12 dosyada 193 test (PostgreSQL test veri tabanı gerekir)
 npm run build          # üretim derlemesi
 npm run bench:filter   # sentetik One Euro benchmark'ı
