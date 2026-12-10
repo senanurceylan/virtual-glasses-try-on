@@ -98,7 +98,7 @@ def _style_columns(data: dict) -> dict:
     """Pydantic alanlarını tablo kolonlarına çevirir (iç içe nesneler JSONB; boş isteğe bağlı alanlar atlanır)."""
     out = {}
     for key, value in data.items():
-        if key == "lens":
+        if key in ("lens", "rim") and value is not None:
             value = {k: v for k, v in value.items() if v is not None}
         out[key] = value
     return out

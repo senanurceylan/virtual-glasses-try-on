@@ -111,7 +111,7 @@ describe('sayfa yönlendirme', () => {
 });
 
 describe('admin katalog formu', () => {
-  it('mevcut 6 gözlük form üzerinden kayıpsız gidip gelir (2D/3D parametreleri değişmez)', () => {
+  it('katalogdaki tüm gözlükler form üzerinden kayıpsız gidip gelir (çokgen cam, çerçeve tipi gibi ek parametreler dahil)', () => {
     for (const g of GLASSES) {
       const { body, error } = formToPayload(glassesToForm(adminItem(g)), { create: true });
       expect(error).toBeUndefined();

@@ -2,6 +2,8 @@
 // Etkileşim (tıklama) yerine bileşenlerin farklı durumlarda ne gösterdiği test edilir.
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
+import { GLASSES } from '../src/render/glassesCatalog.js';
+import { filterCatalog, FRAME_CATEGORIES, frameCategory } from '../src/core/catalogData.js';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App.jsx';
 import { CameraStage } from '../src/components/CameraStage.jsx';
@@ -43,11 +45,15 @@ describe('uygulama iskeleti', () => {
 describe('gözlük kataloğu', () => {
   const recs = recommendFrames(SHAPES.heart.proto, FRAME_STYLES, 3);
 
-  it('on iki model kart olarak listelenir', () => {
+  it('otuz model kart olarak listelenir; filtre ve model sayısı görünür', () => {
     const out = html(h(GlassesCatalog, { recommendations: [], selectedId: 'classic-black', onSelect: () => {} }));
-    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(12);
+    expect(out.match(/class="glasses-card[ "]/g)).toHaveLength(30);
     for (const name of ['Wayfarer', 'Yuvarlak', 'Kare', 'Dikdörtgen', 'Aviator', 'Cat-eye', 'Oval', 'Büyük Kare', 'Panto', 'İnce Dikdörtgen', 'Kedi Gözü', 'Yuvarlak Kemik'])
       expect(out).toContain(name);
+    for (const name of ['Pilot Altın', 'Clubmaster', 'Altıgen', 'Sekizgen', 'Çerçevesiz', 'Yarım Çerçeve', 'Kelebek', 'Şeffaf Kristal', 'Sportif', 'Minimalist Titanyum'])
+      expect(out).toContain(name);
+    expect(out).toContain('30 model');
+    expect(out).toContain('loading="lazy"');
   });
 
   it('seçili model işaretli (aria-checked) ve tek', () => {
@@ -154,5 +160,33 @@ describe('yardımcı bileşenler', () => {
     expect(trackingStatus({ model: ready, running: false, faceVisible: false }).text).toBe('Kamera kapalı');
     expect(trackingStatus({ model: ready, running: true, faceVisible: false }).text).toBe('Yüz aranıyor');
     expect(trackingStatus({ model: ready, running: true, faceVisible: true }).tone).toBe('ok');
+  });
+});
+
+describe('katalog filtreleri (30 model)', () => {
+  it('her model bir şekil grubuna düşer; her grup ve iki malzeme boş değil', () => {
+    const counts = Object.fromEntries(FRAME_CATEGORIES.map((c) => [c.id, 0]));
+    for (const g of GLASSES) counts[frameCategory(g.style)] += 1;
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(GLASSES.length);
+    for (const c of FRAME_CATEGORIES) expect(counts[c.id]).toBeGreaterThan(0);
+    expect(filterCatalog(GLASSES, { material: 'metal' }).length).toBeGreaterThan(0);
+    expect(filterCatalog(GLASSES, { material: 'acetate' }).length).toBeGreaterThan(0);
+  });
+
+  it('istenen tarzlar doğru gruba düşer', () => {
+    const cat = (id) => frameCategory(GLASSES.find((g) => g.id === id).style);
+    expect(cat('aviator-gold')).toBe('pilot');
+    expect(cat('sport-graphite')).toBe('pilot');
+    expect(cat('butterfly-lilac')).toBe('cat');
+    expect(cat('modern-cat-eye-mint')).toBe('cat');
+    expect(cat('rimless-titanium')).toBe('light');
+    expect(cat('half-rim-navy')).toBe('light');
+    expect(cat('hexagon-gold')).toBe('angular');
+    expect(cat('retro-round-black')).toBe('round');
+  });
+
+  it('filtre ve malzeme birlikte uygulanır', () => {
+    const metalRound = filterCatalog(GLASSES, { category: 'round', material: 'metal' });
+    expect(metalRound.every((g) => g.style.rim.material === 'metal' && frameCategory(g.style) === 'round')).toBe(true);
   });
 });

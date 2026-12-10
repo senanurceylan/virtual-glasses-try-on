@@ -45,8 +45,8 @@ def test_stats(admin_client, user_client):
         "users_total": 2,
         "users_active": 2,
         "admins": 1,
-        "glasses_total": 12,
-        "glasses_active": 12,
+        "glasses_total": 30,
+        "glasses_active": 30,
         "reviews_total": 2,
         "average_rating": 4.5,
         "favorites_total": 1,
@@ -69,7 +69,7 @@ def test_create_glasses_appears_in_public_catalog(admin_client, client):
     g = r.json()
     assert g["modes"] == ["2d", "3d"]
     assert g["anchors"] == {"right": {"x": 330, "y": 200}, "left": {"x": 870, "y": 200}}  # 2D PNG sözleşmesi
-    assert g["sort_order"] == 13 and g["is_active"] is True
+    assert g["sort_order"] == 31 and g["is_active"] is True
     assert "teardrop" not in g["lens"]  # boş isteğe bağlı alan saklanmaz
     catalog = client.get("/api/catalog").json()
     assert catalog[-1]["slug"] == "green-round"
@@ -194,3 +194,48 @@ def test_review_moderation_list(admin_client, user_client, db):
     rid = next(r["id"] for r in data["items"] if r["author"] == "Ayşe")
     assert admin_client.delete(f"/api/reviews/{rid}").status_code == 204
     assert admin_client.get("/api/admin/reviews").json()["total"] == 1
+
+
+def test_extended_geometry_fields_are_stored_and_survive_partial_update(admin_client, client):
+    """Çokgen cam, çerçeve tipi, şeffaflık ve clubmaster kaşı alanları saklanır; ad değişikliği bunları silmez."""
+    body = {
+        **NEW,
+        "slug": "test-hexagon",
+        "lens": {"width": 5.0, "height": 4.3, "p": 4, "sides": 6, "polyRotation": 10, "polyRound": 0.1},
+        "rim": {
+            "width": 0.1, "depth": 0.14, "material": "metal", "color": "#c9a45c",
+            "style": "browline", "browWidth": 0.4, "browColor": "#141416", "opacity": 0.9,
+        },
+    }
+    r = admin_client.post("/api/admin/glasses", json=body)
+    assert r.status_code == 201, r.text
+    g = r.json()
+    assert g["lens"]["sides"] == 6 and g["lens"]["polyRotation"] == 10
+    assert g["rim"]["style"] == "browline" and g["rim"]["browColor"] == "#141416"
+    assert "topBridge" not in g["lens"] and "opacity" in g["rim"]
+    assert admin_client.patch("/api/admin/glasses/test-hexagon", json={"name": "Altıgen Test"}).status_code == 200
+    item = next(x for x in client.get("/api/catalog").json() if x["slug"] == "test-hexagon")
+    assert item["lens"]["sides"] == 6 and item["rim"]["style"] == "browline"
+
+
+@pytest.mark.parametrize(
+    "lens, rim",
+    [
+        ({"sides": 3}, {}),
+        ({"polyRotation": 90}, {}),
+        ({}, {"style": "dotted"}),
+        ({}, {"opacity": 0}),
+        ({}, {"browColor": "black"}),
+    ],
+)
+def test_extended_geometry_fields_are_validated(admin_client, lens, rim):
+    body = {**NEW, "slug": "bad-geometry", "lens": {**NEW["lens"], **lens}, "rim": {**NEW["rim"], **rim}}
+    assert admin_client.post("/api/admin/glasses", json=body).status_code == 422
+
+
+def test_admin_catalog_lists_all_seeded_glasses(admin_client, client):
+    """Admin panelindeki katalog listesinde sayfalama yok: seed'deki tüm modeller (30) görünür."""
+    admin_list = admin_client.get("/api/admin/glasses").json()
+    public = client.get("/api/catalog").json()
+    assert len(admin_list) == len(public) == 30
+    assert {g["slug"] for g in admin_list} == {g["slug"] for g in public}

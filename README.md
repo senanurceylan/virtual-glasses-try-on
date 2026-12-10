@@ -16,7 +16,7 @@ Backend: FastAPI + PostgreSQL 16 (SQLAlchemy 2, Alembic, pytest) — ayrıntıla
 - **3D gözlük:** Kafa pozu, piksel ölçekli ortografik kamera, yüz ağı + kafa elipsoidi ile occlusion.
 - **Stabilizasyon:** One Euro filtresi; ham/filtreli karşılaştırma ve canlı titreme ölçümü.
 - **Yüz şekli (yaklaşık):** Normalize oranlar, çok kareli medyan, altı güvenilirlik koşulu, altı şekil prototipi.
-- **Öneri:** On iki parametrik çerçeve; oranlara dayalı, gerekçeli ve sezgisel öneri puanı.
+- **Öneri ve katalog:** 30 parametrik çerçeve (2D + 3D); oranlara dayalı, gerekçeli ve sezgisel öneri puanı; şekil grubu ve malzemeye göre filtre.
 - **Algoritma Modu:** İşlem adımları kamera üzerinde canlı (noktalar, geometri, eksenler, filtre, ölçü çizgileri).
 - **Ölçüm:** Gerçek kamera performans protokolü; JSON/CSV dışa aktarma.
 - **Ekran görüntüsü:** Önizleme ve yerel indirme.
@@ -284,7 +284,23 @@ Yüz oranlarından dört tanımlayıcı (uzunluk, köşelilik, üst ağırlık, 
 
 ### Çerçeveler
 
-On iki model var: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye, Oval, Büyük Kare, Panto, İnce Dikdörtgen, Kedi Gözü, Yuvarlak Kemik. Hepsi `src/core/frameStyles.js`'teki tek bir parametrik tanımdan (süperelips cam hattı + değiştiriciler) üretilir. Bu tanım `npm run glasses` ile 2D PNG'ye, Three.js ile 3D modele dönüşür. Bu yüzden her model iki modda da aynı ölçülerle denenebilir.
+30 model var. Hepsi `src/core/frameStyles.js`'teki tek bir parametrik tanımdan üretilir. Bu tanım `npm run glasses` ile 2D PNG'ye, Three.js ile 3D modele dönüşür; bu yüzden her model iki modda da aynı ölçülerle denenebilir.
+
+| Grup | Modeller |
+|---|---|
+| Yuvarlak / oval | Yuvarlak, Oval, Panto, Yuvarlak Kemik, Oversize Yuvarlak, Retro Yuvarlak, Minimalist Titanyum |
+| Köşeli / geometrik | Wayfarer, Kare, Dikdörtgen, Büyük Kare, İnce Dikdörtgen, Wayfarer Havana, Clubmaster, Altıgen, Sekizgen, Geometrik Asimetrik, Şeffaf Kristal, İnce Altın Kare, Kalın Retro, Çift Köprü Kare |
+| Kedi gözü / kelebek | Cat-eye, Kedi Gözü, Kelebek, Modern Kedi Gözü |
+| Pilot / sportif | Aviator, Pilot Altın, Sportif |
+| Çerçevesiz / yarım | Çerçevesiz, Yarım Çerçeve |
+
+Grup, çerçevenin geometrisinden otomatik türetilir (`frameCategory`, `src/core/catalogData.js`). Katalogda gruba ve malzemeye (metal / asetat) göre filtrelenebilir; kart görselleri tembel yüklenir.
+
+**Parametreler:**
+- Cam hattı süperelipstir. `sides` verilirse köşeleri yuvarlatılmış çokgen olur (6 altıgen, 8 sekizgen); `polyRotation` ile asimetrik geometrik olur.
+- `rim.style` çerçeve tipini seçer: `full`, `half` (üst yay + misina), `rimless` (çerçevesiz) ya da `browline` (clubmaster kaşı; `browWidth`, `browColor`).
+- `rim.opacity` şeffaf asetat içindir; `lens.topBridge` çift köprüde üst köprünün yüksekliğini verir.
+- Bu alanlar tanımlı değilse eski çizim birebir korunur. Admin formunda düzenlenmezler ama düzenlemede silinmezler.
 
 **Yeni model eklemek:**
 
@@ -449,8 +465,8 @@ Ayrıntı ve yorumlar: [teknik rapor, Bölüm 13](docs/teknik-rapor.md#13-perfor
 ## Testler
 
 ```bash
-npm test               # 28 dosyada 406 test (Vitest; tarayıcı ve kamera gerekmez)
-cd backend && .venv/bin/pytest   # 12 dosyada 193 test (PostgreSQL test veri tabanı gerekir)
+npm test               # 28 dosyada 511 test (Vitest; tarayıcı ve kamera gerekmez)
+cd backend && .venv/bin/pytest   # 12 dosyada 200 test (PostgreSQL test veri tabanı gerekir)
 npm run build          # üretim derlemesi
 npm run bench:filter   # sentetik One Euro benchmark'ı
 ```

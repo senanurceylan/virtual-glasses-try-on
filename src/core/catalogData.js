@@ -51,3 +51,34 @@ export function ratingLabel(rating) {
   if (!rating.count) return 'Henüz değerlendirme yok';
   return `★ ${rating.average.toFixed(1)} · ${rating.count} değerlendirme`;
 }
+
+// ---------------------------------------------------------------- katalog filtreleri
+// Kategori, çerçevenin geometrisinden türetilir (ek veri gerekmez; admin panelinden eklenen modeller de
+// otomatik sınıflanır). Sıra önemlidir: önce kedi gözü/kelebek, sonra pilot/sportif, sonra çerçevesiz/yarım.
+
+export const FRAME_CATEGORIES = [
+  { id: 'round', label: 'Yuvarlak / oval' },
+  { id: 'angular', label: 'Köşeli / geometrik' },
+  { id: 'cat', label: 'Kedi gözü / kelebek' },
+  { id: 'pilot', label: 'Pilot / sportif' },
+  { id: 'light', label: 'Çerçevesiz / yarım' },
+];
+
+export function frameCategory(style) {
+  const lens = style?.lens ?? {};
+  const rim = style?.rim ?? {};
+  if ((lens.catLift ?? 0) >= 0.25) return 'cat';
+  if ((lens.teardrop ?? 0) >= 0.1) return 'pilot';
+  if (rim.style === 'half' || rim.style === 'rimless') return 'light';
+  if (lens.sides || (style?.traits?.angularity ?? 0) >= 0.45) return 'angular';
+  return 'round';
+}
+
+/** Kategori ('all' ya da FRAME_CATEGORIES id) ve malzeme ('all' | 'metal' | 'acetate') filtresi. */
+export function filterCatalog(items, { category = 'all', material = 'all' } = {}) {
+  return items.filter(
+    (g) =>
+      (category === 'all' || frameCategory(g.style) === category) &&
+      (material === 'all' || g.style?.rim?.material === material),
+  );
+}

@@ -33,7 +33,7 @@ def test_sql_injection_in_admin_search_matches_nothing(admin_client, db, payload
 @pytest.mark.parametrize("payload", ["round-gold' OR '1'='1", "round-gold;DROP TABLE glasses"])
 def test_sql_injection_in_path_is_404(client, db, payload):
     assert client.get(f"/api/glasses/{payload}").status_code == 404
-    assert db.query(Glasses).count() == 12
+    assert db.query(Glasses).count() == 30
 
 
 def test_html_in_comment_is_stored_as_plain_text(user_client, client, db):

@@ -57,6 +57,7 @@ code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padd
     <div><ul>
       <li>Kullanıcı kamerasında gözlüğü <b>canlı</b> görmek: yüz döndükçe, yaklaştıkça gözlük takip etmeli</li>
       <li>Yüz şekline göre <b>çerçeve önerisi</b>: kural tabanlı ölçüm + eğitilmiş model</li>
+      <li><b>30 parametrik gözlük</b>: her biri aynı tanımdan hem 2D görsel hem 3D model</li>
       <li><b>Gizlilik:</b> kamera görüntüsü cihazdan çıkmaz; sunucuya yalnızca 21 sayı gider</li>
       <li>Algoritmaların içini gösteren bir <b>Algoritma Modu</b> (eğitim amaçlı)</li>
     </ul></div>
@@ -64,7 +65,7 @@ code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padd
       <div class="card"><div class="big">478</div><div class="lbl">yüz noktası / kare</div></div>
       <div class="card"><div class="big">30</div><div class="lbl">FPS (kamera sınırı)</div></div>
       <div class="card"><div class="big">21</div><div class="lbl">özellik → SVM</div></div>
-      <div class="card"><div class="big">599</div><div class="lbl">otomatik test</div></div>
+      <div class="card"><div class="big">711</div><div class="lbl">otomatik test</div></div>
     </div>
   </div>
   <div class="num">2</div>
@@ -254,8 +255,8 @@ code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padd
 <section class="s">
   <div class="tag">Doğrulama</div><h2>Testler ve güvenlik</h2>
   <div class="grid3">
-    <div class="card"><div class="big">406</div><div class="lbl">frontend testi (Vitest, 28 dosya)</div></div>
-    <div class="card"><div class="big">193</div><div class="lbl">backend testi (pytest, 12 dosya)</div></div>
+    <div class="card"><div class="big">511</div><div class="lbl">frontend testi (Vitest, 28 dosya)</div></div>
+    <div class="card"><div class="big">200</div><div class="lbl">backend testi (pytest, 12 dosya)</div></div>
     <div class="card"><div class="big">5.7e−14</div><div class="lbl">tarayıcı ↔ Python özellik farkı (en kötü)</div></div>
   </div>
   <div class="cols" style="margin-top:26px"><div><ul>
@@ -289,7 +290,7 @@ code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padd
     <div><ul>
       <li>Gerçek zamanlı 2D/3D gözlük yerleştirme, tarayıcıda, görüntü cihazdan çıkmadan</li>
       <li>Kendi eğittiğimiz SVM: geometrik yöntemden belirgin biçimde iyi (makro F1 0.415 → 0.705)</li>
-      <li>Algoritma Modu ile her adım görünür; 599 otomatik test</li>
+      <li>Algoritma Modu ile her adım görünür; 711 otomatik test</li>
     </ul></div>
     <div class="card"><h3>Demo akışı (≈5 dk)</h3><p>
       1 · 2D yerleştirme, baş hareketi<br>2 · Algoritma Modu: noktalar, d, θ, afin<br>3 · 3D poz ve örtme<br>

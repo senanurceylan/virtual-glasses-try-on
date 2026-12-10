@@ -28,7 +28,16 @@ import {
   Vector3,
   BoxGeometry,
 } from 'three';
-import { DEFAULT_FRAME_ID, frameAttachments, frameLayout, frameStyle, placedLens } from '../../core/frameStyles.js';
+import {
+  DEFAULT_FRAME_ID,
+  frameAttachments,
+  frameLayout,
+  frameStyle,
+  lensUpperArc,
+  placedLens,
+  rimStyle,
+  topBridgeLayout,
+} from '../../core/frameStyles.js';
 
 export const DIMENSIONS = {
   lensWidth: 5.2,
@@ -66,18 +75,25 @@ export function offsetOutline(points, d) {
 }
 
 export function createMaterials(style = frameStyle(DEFAULT_FRAME_ID)) {
+  const acetate = (color, opacity) =>
+    new MeshPhysicalMaterial({
+      color,
+      roughness: 0.3,
+      metalness: 0,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+      ...(opacity !== undefined && opacity < 1 ? { transparent: true, opacity } : {}),
+    });
   const frame =
     style.rim.material === 'metal'
       ? new MeshStandardMaterial({ color: style.rim.color, metalness: 1, roughness: 0.22 })
-      : new MeshPhysicalMaterial({
-          color: style.rim.color,
-          roughness: 0.3,
-          metalness: 0,
-          clearcoat: 1,
-          clearcoatRoughness: 0.08,
-        });
+      : acetate(style.rim.color, style.rim.opacity);
   return {
     acetate: frame, // çerçeve malzemesi (metal modellerde metal)
+    // clubmaster kaşı ve sapları (yalnızca browline modellerde)
+    brow: rimStyle(style) === 'browline' ? acetate(style.rim.browColor ?? '#141416') : frame,
+    // çerçevesiz camın kenarı ve yarım çerçevenin misinası
+    edge: new MeshPhysicalMaterial({ color: 0xc4d0dc, roughness: 0.05, transparent: true, opacity: 0.55 }),
     lens: new MeshPhysicalMaterial({
       color: 0xd2deea,
       roughness: 0.02,
@@ -96,6 +112,45 @@ export function createMaterials(style = frameStyle(DEFAULT_FRAME_ID)) {
 const toVec2 = (pts) => pts.map((p) => new Vector2(p.x, p.y));
 
 function buildRim(style, materials, side) {
+  const kind = rimStyle(style);
+  if (kind === 'rimless') return buildEdge(style, materials, side, 0.035, 'rim');
+  if (kind === 'half') {
+    const group = new Group();
+    group.name = side < 0 ? 'rim-right' : 'rim-left';
+    group.add(arcTube(style, side, style.rim.width / 2, style.rim.width / 2, materials.acetate, 'rim-top'));
+    group.add(buildEdge(style, materials, side, 0.012, 'nylon'));
+    return group;
+  }
+  const mesh = buildFullRim(style, materials, side);
+  if (kind !== 'browline') return mesh;
+  const group = new Group();
+  group.name = mesh.name;
+  mesh.name = 'rim-metal';
+  const r = (style.rim.browWidth ?? 0.4) / 2;
+  group.add(mesh, arcTube(style, side, style.rim.width + r * 0.6, r, materials.brow, 'brow'));
+  return group;
+}
+
+/** Camın üst yayı boyunca tüp (yarım çerçeve ve clubmaster kaşı); `out` kadar dışa kaydırılır. */
+function arcTube(style, side, out, radius, material, name) {
+  const arc = offsetOutline(toVec2(lensUpperArc(style, side)), out).slice(1, -1);
+  const z = DIMENSIONS.lensZ;
+  const curve = new CatmullRomCurve3(arc.map((p) => new Vector3(p.x, p.y, z)));
+  const mesh = new Mesh(new TubeGeometry(curve, Math.max(24, arc.length), radius, 8, false), material);
+  mesh.name = name;
+  return mesh;
+}
+
+/** Cam kenarını izleyen ince kapalı halka (çerçevesiz cam kenarı / yarım çerçeve misinası). */
+function buildEdge(style, materials, side, radius, name) {
+  const pts = toVec2(placedLens(style, side));
+  const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(p.x, p.y, DIMENSIONS.lensZ)), true);
+  const mesh = new Mesh(new TubeGeometry(curve, pts.length, radius, 6, true), materials.edge);
+  mesh.name = side < 0 ? `${name}-right` : `${name}-left`;
+  return mesh;
+}
+
+function buildFullRim(style, materials, side) {
   const inner = toVec2(placedLens(style, side));
   const outer = offsetOutline(inner, style.rim.width);
   const shape = new Shape(outer);
@@ -130,13 +185,13 @@ function buildBridge(style, materials) {
   const z = DIMENSIONS.lensZ + 0.05;
   const half = frameAttachments(style).bridgeX;
   const radius = style.rim.material === 'metal' ? 0.07 : 0.19;
-  const bar = (y, rise, name) => {
+  const bar = (y, rise, name, h = half) => {
     const curve = new CatmullRomCurve3([
-      new Vector3(-half, y, z),
-      new Vector3(-half * 0.5, y + rise * 0.8, z + 0.08),
+      new Vector3(-h, y, z),
+      new Vector3(-h * 0.5, y + rise * 0.8, z + 0.08),
       new Vector3(0, y + rise, z + 0.1),
-      new Vector3(half * 0.5, y + rise * 0.8, z + 0.08),
-      new Vector3(half, y, z),
+      new Vector3(h * 0.5, y + rise * 0.8, z + 0.08),
+      new Vector3(h, y, z),
     ]);
     const mesh = new Mesh(new TubeGeometry(curve, 24, radius, 10, false), materials.acetate);
     mesh.name = name;
@@ -145,7 +200,10 @@ function buildBridge(style, materials) {
   const group = new Group();
   group.name = 'bridge';
   group.add(bar(bridgeY, 0.45, 'bridge-main'));
-  if (style.doubleBridge) group.add(bar(bridgeY + style.lens.height * 0.32, 0.05, 'bridge-top'));
+  if (style.doubleBridge) {
+    const top = topBridgeLayout(style);
+    group.add(bar(top.y, 0.05, 'bridge-top', top.half));
+  }
   return group;
 }
 
@@ -154,8 +212,8 @@ function buildHinge(style, materials, side) {
   const { hingeX } = frameAttachments(style);
   const group = new Group();
   group.name = side < 0 ? 'hinge-right' : 'hinge-left';
-  const size = style.rim.material === 'metal' ? 0.35 : 0.7;
-  const block = new Mesh(new BoxGeometry(size, size * 1.2, 0.7), materials.acetate);
+  const size = style.rim.material === 'metal' || rimStyle(style) === 'rimless' ? 0.35 : 0.7;
+  const block = new Mesh(new BoxGeometry(size, size * 1.2, 0.7), materials.brow);
   block.position.set(side * (hingeX + size / 2 - 0.15), hingeY, DIMENSIONS.lensZ - 0.15);
   const rivet = new Mesh(new SphereGeometry(0.09, 12, 8), materials.metal);
   rivet.position.set(side * (hingeX + size / 2 - 0.15), hingeY, DIMENSIONS.lensZ - 0.15 + 0.36);
@@ -188,8 +246,8 @@ export function templePath(side, style = frameStyle(DEFAULT_FRAME_ID)) {
 }
 
 function buildTemple(style, materials, side) {
-  const radius = style.rim.material === 'metal' ? 0.08 : 0.17;
-  const mesh = new Mesh(new TubeGeometry(templePath(side, style), 48, radius, 8, false), materials.acetate);
+  const radius = style.rim.material === 'metal' && rimStyle(style) !== 'browline' ? 0.08 : 0.17;
+  const mesh = new Mesh(new TubeGeometry(templePath(side, style), 48, radius, 8, false), materials.brow);
   mesh.name = side < 0 ? 'temple-right' : 'temple-left';
   return mesh;
 }

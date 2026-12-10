@@ -81,7 +81,7 @@ Sistem, kullanıcının kamera görüntüsünü yalnızca istemci tarafında iş
   eğitilip geometrik algoritmayla aynı test kümesinde karşılaştırılmıştır. Seçilen SVM, FastAPI'de ayrı bir
   servis olarak çalışır; tarayıcı yalnızca 21 oranın çok kareli medyanını gönderir.
 
-İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 406 frontend + 193 backend testi; Bölüm 22). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
+İlk sürümde sistem 312 otomatik testle doğrulanmıştır (son durumda 511 frontend + 200 backend testi; Bölüm 22). Tek bir cihazda (1280×720 / 30 FPS kamera, Chrome 156, MediaPipe GPU
 çıkarımı) yapılan üç tekrarlı ölçümde tüm senaryolarda ortalama hız yaklaşık 30 FPS'tir. Bu değer kameranın kare
 hızı sınırıdır. Ortalama kare işleme süresi 16,6–17,3 ms arasındadır ve bu sürenin %94–98'ini yüz noktası
 tespiti oluşturur.
@@ -475,11 +475,17 @@ elmacık     = (0,797 − (F + J)/2) / 0,035
 ```
 
 **Çerçeve nitelikleri:** köşelilik ∈ [0, 1], üst ağırlık, alt ağırlık ve cam derinliği (yükseklik/genişlik).
-On iki çerçeve tek bir parametrik tanımdan (süper elips cam ve kenar parametreleri) hem 2D görsel hem 3D model
-olarak üretilir: Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye, Oval, Büyük Kare, Panto, İnce Dikdörtgen,
-Kedi Gözü ve Yuvarlak Kemik. Son altısı teslim aşamasında aynı parametrik altyapıyla eklenmiştir; öneri
-nitelikleri (köşelilik, üst/alt ağırlık) diğerleriyle aynı ölçekte elle atanmıştır ve gerçek kullanıcı verisiyle
-doğrulanmamıştır.
+Otuz çerçeve tek bir parametrik tanımdan hem 2D görsel hem 3D model olarak üretilir. Cam hattı süper elips
+ya da (isteğe bağlı `sides`) köşeleri yuvarlatılmış çokgendir (altıgen, sekizgen; `polyRotation` ile asimetrik
+geometrik). Çerçeve tipi tam, yarım (üst yay + misina), çerçevesiz (yalnızca cam kenarı) ya da browline
+(ince metal çerçeve + asetat kaş) olabilir; asetat için opaklık (şeffaf asetat) ve çift köprüde üst köprü
+yüksekliği tanımlanabilir. Bu seçenekler tanımlı değilken eski davranış birebir korunur. İlk on iki model
+(Wayfarer, Yuvarlak, Kare, Dikdörtgen, Aviator, Cat-eye, Oval, Büyük Kare, Panto, İnce Dikdörtgen, Kedi Gözü,
+Yuvarlak Kemik) değiştirilmemiştir; teslim aşamasında eklenen on sekiz model Bölüm 22.5'te listelenmiştir.
+Eklenen modellerin öneri nitelikleri (köşelilik, üst/alt ağırlık) mevcutlarla aynı ölçekte geometrilerine göre
+elle atanmıştır ve gerçek kullanıcı verisiyle doğrulanmamıştır. Katalog arayüzünde modeller geometriden türetilen
+beş şekil grubuna (yuvarlak/oval, köşeli/geometrik, kedi gözü/kelebek, pilot/sportif, çerçevesiz/yarım) ve
+malzemeye göre süzülebilir; kart görselleri tembel yüklenir.
 
 **Kurallar** (puan = 50 + 18·Σ ağırlık·katkı, [0, 100] ile sınırlı):
 
@@ -908,8 +914,8 @@ cd backend && .venv/bin/python -m app.create_admin --email <e-posta> --name "<ad
 ### 22.1 Otomatik testler [Sentetik]
 
 `npm test` ile ilk sürümde 23 dosyada **312 test** çalışıyordu (31.10.2026). Son durumda (Aralık 2026)
-28 dosyada **406 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) 12 dosyada **193 test** vardır (toplam 599);
-hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı geçer. Katalog 6'dan 12 gözlüğe çıkarılınca
+28 dosyada **511 frontend testi** ve backend'de (`pytest`, PostgreSQL test veri tabanı) 12 dosyada **200 test** vardır (toplam 711);
+hepsi başarılıdır. Aşama 14 öncesindeki 483 testin (348 + 135) tamamı geçer. Katalog 6'dan 12'ye, sonra 30 gözlüğe çıkarılınca
 yalnızca gözlük sayısını ve sıralamasını sabit olarak bekleyen beklentiler yeni sayıya göre güncellenmiştir (Bölüm 22.5).
 
 | Alan | Dosyalar (test sayısı) |
@@ -919,10 +925,10 @@ yalnızca gözlük sayısını ve sıralamasını sabit olarak bekleyen beklenti
 | 2D geometri | eyeGeometry (15), glassesRenderer (3) |
 | 3D poz ve model | headPose (17), glassesModel3D (10), occluders (4) |
 | Stabilizasyon | oneEuroFilter (24), stabilizer (10) |
-| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (65; ten kontrolü testleri dahil, her çerçeve için 3D model testleri) |
+| Yüz şekli, ten kontrolü ve öneri | faceShape (51), faceShapePanel (5), recommendations (167; ten kontrolü testleri dahil, her çerçeve için 2D/3D tutarlılık ve 3D model testleri) |
 | Algoritma Modu | algorithmMode (34) |
 | Ölçüm altyapısı | benchmark (18), perfMonitor (7) |
-| Arayüz ve ekran görüntüsü | ui (18), snapshot (7) |
+| Arayüz ve ekran görüntüsü | ui (21; katalog filtreleri dahil), snapshot (7) |
 
 Öne çıkan doğrulamalar:
 - **Landmark hizalama:** MediaPipe kanonik yüz ağı 6 farklı baş pozuna döndürülüp ölçeklendiğinde, 478 noktanın
@@ -941,7 +947,7 @@ Sonradan eklenen test grupları:
 | Backend entegrasyonu ve hesap arayüzü (frontend) | backendIntegration (14), accountUi (22) |
 | SVM özellikleri, istek politikası, istemci | mlFeatures (13), mlPredictor (8), mlPanels (13) |
 | Backend: katalog, yorum, kurallar, sağlık, şema | glasses_api (5), reviews_api (39), recommendation_rules_api (2), health (4), database (12), frontend_parity (3) |
-| Backend: hesaplar ve admin | auth (23), profile_favorites (5), admin_api (42) |
+| Backend: hesaplar ve admin | auth (23), profile_favorites (5), admin_api (49) |
 | Backend: SVM servisi | ml_svm (22), ml_api (23) |
 | Backend: güvenlik (SQL enjeksiyonu, XSS, çerez) | security (13) |
 
@@ -1006,7 +1012,7 @@ Aralık 2026'da MacBook Air M2 üzerinde, çalışan frontend + backend + Postgr
 sonuçları ve kamera üzerindeki görseller bu kontrollere dahil değildir; kullanıcı kontrol listesi:
 `docs/asama14-kamera-kontrol.md`.
 
-### 22.5 Katalog genişletmesi (12 gözlük)
+### 22.5 Katalog genişletmesi (6 → 12 → 30 gözlük)
 
 Teslim aşamasında katalog 6'dan 12 modele çıkarılmıştır. Yeni modeller `src/core/frameStyles.js` içinde
 tanımlanıp `npm run glasses` ile PNG'ye çevrilmiş, `node backend/scripts/export_frontend_data.mjs` ile seed
@@ -1020,6 +1026,51 @@ sabit model adı yerine aynı özelliği denetleyecek biçimde genelleştirilmi�
 hatlı (köşelilik ≤ 0,1) bir çerçeve bulunur" ve "uzun yüzde en sığ camlı çerçeve en sondadır, ilk üçün hepsi
 derin camlıdır (yükseklik/genişlik ≥ 0,85)". Yeni modellerin kameradaki 2D/3D oturuşu gerçek kamerayla ayrıca
 kontrol edilmelidir.
+
+İkinci genişletmede 18 model daha eklenmiş ve katalog 30 modele ulaşmıştır:
+
+| Model | Tarz | Geometri / çerçeve | Renk |
+|---|---|---|---|
+| Pilot Altın | Aviator | iri damla cam, çift köprü | altın metal |
+| Wayfarer Havana | Wayfarer | trapez, küçük cam | havana asetat |
+| Clubmaster | Browline | metal çerçeve + asetat kaş | siyah / altın |
+| Altıgen | Altıgen | 6 kenarlı çokgen | altın metal |
+| Sekizgen | Sekizgen | 8 kenarlı çokgen | gümüş metal |
+| Çerçevesiz | Çerçevesiz | yalnızca cam kenarı, titanyum köprü/sap | gümüş |
+| Yarım Çerçeve | Yarım çerçeve | üst yay + misina | lacivert asetat |
+| Oversize Yuvarlak | Oversize | iri, geniş cam | pudra pembe asetat |
+| Retro Yuvarlak | Retro yuvarlak | küçük tam yuvarlak, kalın çerçeve, geniş köprü | siyah asetat |
+| Geometrik Asimetrik | Geometrik | 16° döndürülmüş altıgen | rose gold metal |
+| Şeffaf Kristal | Şeffaf asetat | yumuşak kare, opaklık 0,6 | şeffaf |
+| İnce Altın Kare | İnce altın metal | yuvarlatılmış kare, 0,8 mm çerçeve | altın metal |
+| Kalın Retro | Kalın retro asetat | 4,8 mm çerçeve, üstü güçlü | bordo asetat |
+| Kelebek | Kelebek | dışa açılan iri cam (kalkık köşe + damla) | lila asetat |
+| Modern Kedi Gözü | Modern kedi gözü | keskin kalkık köşe, ince cam | mint asetat |
+| Çift Köprü Kare | Çift köprülü | yumuşak kare, iki köprü | gümüş metal |
+| Sportif | Sportif | geniş, yana incelen, yarım çerçeve | grafit asetat |
+| Minimalist Titanyum | Minimalist titanyum | 0,7 mm füme metal, küçük cam | füme metal |
+
+Doğrulama:
+
+- Mevcut 12 PNG, üretim betiği değiştirildikten sonra yeniden üretildiğinde bayt bayt aynı kalmıştır.
+- Her model için bir test, 3D camın sınırlarının 2D çiziminde kullanılan aynı cam hattından geldiğini denetler.
+- 3D ön genişlik 12–15,5 cm aralığındadır. Bu sınırı geçemeyen iki küçük model, test gevşetilmek yerine büyütülmüştür.
+- Yeni geometri alanları backend şemasında doğrulanır ve admin formunda düzenlemede korunur (testli).
+- Ana veri tabanı işlemden önce yedeklenmiştir. Kullanıcı, yorum, favori ve oturum sayıları değişmemiştir.
+
+Bu ikinci genişletmede iki öneri testi daha genelleştirilmiştir:
+
+- "Elmas yüzde ilk öneri kalkık köşeli (catLift ≥ 0,25) ve üstü ağır (topWeight ≥ 0,75) bir cat-eye olur."
+  Yeni Modern Kedi Gözü bu ölçütle ilk sıraya geçmiştir.
+- Katalog boyutuna bağlı sayılar 30'a güncellenmiştir.
+
+Bilinen kusur: Görsel denetimde mevcut dört modelin PNG'sinde (Kare, Büyük Kare, Panto, Yuvarlak Kemik) çerçevenin
+üst kenarının 1200×460 görselin üst sınırında birkaç piksel kırpıldığı görülmüştür. Mevcut modeller değiştirilmeyeceği
+için düzeltilmemiştir. Yeni 18 modelin hiçbirinde kırpılma yoktur (piksel denetimiyle doğrulanmıştır).
+
+Gerçek kamerayla denetlenmesi gerekenler: yeni modellerin göz hizasına oturması, çerçevesiz ve yarım çerçeveli
+modellerde cam kenarının ve şeffaf asetatın kamera görüntüsü üzerinde seçilebilirliği, clubmaster kaşının ve
+geniş modellerin (Sportif, Kelebek) yüz genişliğine uyumu, 3D'de sapların başı çevirince gizlenmesi.
 
 ## 23. Güvenlik ve gizlilik
 
@@ -1255,11 +1306,11 @@ doi:10.17487/RFC7914.
 ```bash
 npm install
 npm run model          # MediaPipe model dosyası (WASM dosyaları dev/build öncesi otomatik kopyalanır)
-npm test               # 406 frontend testi
+npm test               # 511 frontend testi
 npm run bench:filter   # sentetik filtre benchmark'ı
 node scripts/summarize-measurements.mjs   # gerçek ölçüm tabloları (docs/olcumler)
 
-cd backend && .venv/bin/pytest            # 193 backend testi (PostgreSQL _test veri tabanı)
+cd backend && .venv/bin/pytest            # 200 backend testi (PostgreSQL _test veri tabanı)
 
 # Makine öğrenmesi (veri seti Git dışında; ayrıntılar ml/README.md)
 D="../veri/niten19/FaceShape Dataset"

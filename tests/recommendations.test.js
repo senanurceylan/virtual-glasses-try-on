@@ -64,7 +64,10 @@ describe('recommendFrames — öneri puanı', () => {
   });
 
   it('elmas yüz → üst kenarı vurgulu cat-eye önde', () => {
-    expect(top3('diamond')[0]).toBe('cat-eye-burgundy');
+    // ilk sıradaki model kalkık köşeli (catLift ≥ 0.25) ve üstü ağır (topWeight ≥ 0.75) bir cat-eye olmalı
+    const best = FRAME_STYLES.find((st) => st.id === top3('diamond')[0]);
+    expect(best.lens.catLift).toBeGreaterThanOrEqual(0.25);
+    expect(best.traits.topWeight).toBeGreaterThanOrEqual(0.75);
   });
 
   it('ortalama yüzde tüm çerçeveler nötr (50) ve gerekçe "dengeli"', () => {
@@ -99,6 +102,17 @@ describe('çerçeve modelleri (2D + 3D)', () => {
     const right = placedLens(style, -1, 72);
     const left = placedLens(style, 1, 72);
     expect(Math.min(...right.map((p) => p.x))).toBeCloseTo(-Math.max(...left.map((p) => p.x)));
+  });
+
+  it.each(FRAME_STYLES.map((s) => [s.id, s]))('%s: 2D ve 3D aynı cam hattından: 3D camın sınırları 2D hattıyla aynı', (id, style) => {
+    // 2D PNG (scripts/build-glasses.mjs) ve 3D model aynı placedLens hattını kullanır; 3D cam bu hattın 0.05 cm dışıdır.
+    const pts = placedLens(style, 1, 72);
+    const { front } = buildGlassesModel(style);
+    const box = new Box3().setFromObject(front.getObjectByName('lens-left'));
+    expect(box.max.x).toBeCloseTo(Math.max(...pts.map((p) => p.x)) + 0.05, 1);
+    expect(box.min.y).toBeCloseTo(Math.min(...pts.map((p) => p.y)) - 0.05, 1);
+    expect(box.max.y).toBeCloseTo(Math.max(...pts.map((p) => p.y)) + 0.05, 1);
+    expect(existsSync(`assets/glasses/${id}.svg`)).toBe(true);
   });
 
   it.each(FRAME_STYLES.map((s) => [s.id, s]))('%s: 3D model 12–15.5 cm genişlikte, simetrik; köprü burun üstünde', (id, style) => {

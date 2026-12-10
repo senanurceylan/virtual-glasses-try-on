@@ -541,5 +541,836 @@
       "2d",
       "3d"
     ]
+  },
+  {
+    "id": "aviator-gold",
+    "name": "Pilot Altın",
+    "description": "Altın metal, iri damla camlı çift köprülü klasik pilot gözlüğü",
+    "src": "/glasses/aviator-gold.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "aviator-gold",
+      "name": "Pilot Altın",
+      "description": "Altın metal, iri damla camlı çift köprülü klasik pilot gözlüğü",
+      "lens": {
+        "width": 5.5,
+        "height": 4.6,
+        "p": 2.4,
+        "topFlare": -0.04,
+        "bottomDrop": 0.14,
+        "teardrop": 0.26,
+        "catLift": 0,
+        "topBridge": 0.17
+      },
+      "bridge": 1.5,
+      "rim": {
+        "width": 0.1,
+        "depth": 0.14,
+        "material": "metal",
+        "color": "#c8a24f"
+      },
+      "traits": {
+        "angularity": 0.15,
+        "topWeight": 0,
+        "bottomWeight": 1
+      },
+      "doubleBridge": true
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "wayfarer-tortoise",
+    "name": "Wayfarer Havana",
+    "description": "Havana desenli asetat, belirgin trapez hatlı küçük wayfarer",
+    "src": "/glasses/wayfarer-tortoise.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "wayfarer-tortoise",
+      "name": "Wayfarer Havana",
+      "description": "Havana desenli asetat, belirgin trapez hatlı küçük wayfarer",
+      "lens": {
+        "width": 4.9,
+        "height": 3.7,
+        "p": 3.4,
+        "topFlare": 0.14,
+        "bottomDrop": 0,
+        "catLift": 0.08
+      },
+      "bridge": 1.9,
+      "rim": {
+        "width": 0.3,
+        "depth": 0.42,
+        "material": "acetate",
+        "color": "#5a3420"
+      },
+      "traits": {
+        "angularity": 0.75,
+        "topWeight": 0.6,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "clubmaster-black",
+    "name": "Clubmaster",
+    "description": "Siyah asetat kaş, altın ince metal alt çerçeve (browline)",
+    "src": "/glasses/clubmaster-black.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "clubmaster-black",
+      "name": "Clubmaster",
+      "description": "Siyah asetat kaş, altın ince metal alt çerçeve (browline)",
+      "lens": {
+        "width": 5.1,
+        "height": 3.9,
+        "p": 2.7,
+        "topFlare": 0.06,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.09,
+        "depth": 0.14,
+        "material": "metal",
+        "color": "#c9a45c",
+        "style": "browline",
+        "browWidth": 0.42,
+        "browColor": "#141416"
+      },
+      "traits": {
+        "angularity": 0.5,
+        "topWeight": 0.9,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "hexagon-gold",
+    "name": "Altıgen",
+    "description": "İnce altın metal, düz üst kenarlı altıgen camlar",
+    "src": "/glasses/hexagon-gold.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "hexagon-gold",
+      "name": "Altıgen",
+      "description": "İnce altın metal, düz üst kenarlı altıgen camlar",
+      "lens": {
+        "width": 5.1,
+        "height": 4.3,
+        "p": 4,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0,
+        "sides": 6,
+        "polyRound": 0.1
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.1,
+        "depth": 0.14,
+        "material": "metal",
+        "color": "#d0ab5e"
+      },
+      "traits": {
+        "angularity": 0.7,
+        "topWeight": 0.1,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "octagon-silver",
+    "name": "Sekizgen",
+    "description": "Gümüş metal, köşeleri kırık sekizgen camlar",
+    "src": "/glasses/octagon-silver.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "octagon-silver",
+      "name": "Sekizgen",
+      "description": "Gümüş metal, köşeleri kırık sekizgen camlar",
+      "lens": {
+        "width": 5,
+        "height": 4.3,
+        "p": 4,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0,
+        "sides": 8,
+        "polyRound": 0.08
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.11,
+        "depth": 0.15,
+        "material": "metal",
+        "color": "#b4b9c1"
+      },
+      "traits": {
+        "angularity": 0.6,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "rimless-titanium",
+    "name": "Çerçevesiz",
+    "description": "Çerçevesiz, titanyum köprü ve saplı yumuşak dikdörtgen camlar",
+    "src": "/glasses/rimless-titanium.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "rimless-titanium",
+      "name": "Çerçevesiz",
+      "description": "Çerçevesiz, titanyum köprü ve saplı yumuşak dikdörtgen camlar",
+      "lens": {
+        "width": 5.2,
+        "height": 3.6,
+        "p": 3.2,
+        "topFlare": 0.02,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.9,
+      "rim": {
+        "width": 0.06,
+        "depth": 0.1,
+        "material": "metal",
+        "color": "#a9aeb6",
+        "style": "rimless"
+      },
+      "traits": {
+        "angularity": 0.5,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "half-rim-navy",
+    "name": "Yarım Çerçeve",
+    "description": "Lacivert üst çerçeve, alttan misinalı yarım çerçeve",
+    "src": "/glasses/half-rim-navy.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "half-rim-navy",
+      "name": "Yarım Çerçeve",
+      "description": "Lacivert üst çerçeve, alttan misinalı yarım çerçeve",
+      "lens": {
+        "width": 5.4,
+        "height": 3.5,
+        "p": 3.8,
+        "topFlare": 0.03,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.24,
+        "depth": 0.32,
+        "material": "acetate",
+        "color": "#24324f",
+        "style": "half"
+      },
+      "traits": {
+        "angularity": 0.75,
+        "topWeight": 0.7,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "oversize-round-blush",
+    "name": "Oversize Yuvarlak",
+    "description": "Pudra pembe asetat, iri yuvarlak camlı oversize çerçeve",
+    "src": "/glasses/oversize-round-blush.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "oversize-round-blush",
+      "name": "Oversize Yuvarlak",
+      "description": "Pudra pembe asetat, iri yuvarlak camlı oversize çerçeve",
+      "lens": {
+        "width": 5.6,
+        "height": 4.4,
+        "p": 2.3,
+        "topFlare": 0.04,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.5,
+      "rim": {
+        "width": 0.24,
+        "depth": 0.4,
+        "material": "acetate",
+        "color": "#d9a6a8"
+      },
+      "traits": {
+        "angularity": 0.1,
+        "topWeight": 0.2,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "retro-round-black",
+    "name": "Retro Yuvarlak",
+    "description": "Kalın siyah asetat, küçük tam yuvarlak camlar, geniş köprü",
+    "src": "/glasses/retro-round-black.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "retro-round-black",
+      "name": "Retro Yuvarlak",
+      "description": "Kalın siyah asetat, küçük tam yuvarlak camlar, geniş köprü",
+      "lens": {
+        "width": 4.6,
+        "height": 4.1,
+        "p": 2,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 2.2,
+      "rim": {
+        "width": 0.38,
+        "depth": 0.5,
+        "material": "acetate",
+        "color": "#141416"
+      },
+      "traits": {
+        "angularity": 0,
+        "topWeight": 0.15,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "geometric-rose",
+    "name": "Geometrik Asimetrik",
+    "description": "Rose gold metal, döndürülmüş altıgenden asimetrik geometrik camlar",
+    "src": "/glasses/geometric-rose.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "geometric-rose",
+      "name": "Geometrik Asimetrik",
+      "description": "Rose gold metal, döndürülmüş altıgenden asimetrik geometrik camlar",
+      "lens": {
+        "width": 5,
+        "height": 4.3,
+        "p": 4,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0,
+        "sides": 6,
+        "polyRotation": 16,
+        "polyRound": 0.06
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.1,
+        "depth": 0.14,
+        "material": "metal",
+        "color": "#c99383"
+      },
+      "traits": {
+        "angularity": 0.75,
+        "topWeight": 0.3,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "clear-crystal",
+    "name": "Şeffaf Kristal",
+    "description": "Şeffaf asetat, yumuşak köşeli kare camlar",
+    "src": "/glasses/clear-crystal.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "clear-crystal",
+      "name": "Şeffaf Kristal",
+      "description": "Şeffaf asetat, yumuşak köşeli kare camlar",
+      "lens": {
+        "width": 5.2,
+        "height": 4.3,
+        "p": 3,
+        "topFlare": 0.04,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.32,
+        "depth": 0.44,
+        "material": "acetate",
+        "color": "#b9c8d4",
+        "opacity": 0.6
+      },
+      "traits": {
+        "angularity": 0.6,
+        "topWeight": 0.25,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "thin-gold-square",
+    "name": "İnce Altın Kare",
+    "description": "Çok ince altın metal, yuvarlatılmış kare camlar",
+    "src": "/glasses/thin-gold-square.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "thin-gold-square",
+      "name": "İnce Altın Kare",
+      "description": "Çok ince altın metal, yuvarlatılmış kare camlar",
+      "lens": {
+        "width": 5,
+        "height": 4.3,
+        "p": 3.4,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.08,
+        "depth": 0.12,
+        "material": "metal",
+        "color": "#d4b26a"
+      },
+      "traits": {
+        "angularity": 0.7,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "thick-retro-burgundy",
+    "name": "Kalın Retro",
+    "description": "Kalın bordo asetat, üst kenarı güçlü retro dikdörtgen",
+    "src": "/glasses/thick-retro-burgundy.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "thick-retro-burgundy",
+      "name": "Kalın Retro",
+      "description": "Kalın bordo asetat, üst kenarı güçlü retro dikdörtgen",
+      "lens": {
+        "width": 5,
+        "height": 3.9,
+        "p": 3.6,
+        "topFlare": 0.1,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 1.8,
+      "rim": {
+        "width": 0.48,
+        "depth": 0.55,
+        "material": "acetate",
+        "color": "#6b1f2e"
+      },
+      "traits": {
+        "angularity": 0.85,
+        "topWeight": 0.65,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "butterfly-lilac",
+    "name": "Kelebek",
+    "description": "Lila asetat, dışa doğru açılan iri kelebek camlar",
+    "src": "/glasses/butterfly-lilac.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "butterfly-lilac",
+      "name": "Kelebek",
+      "description": "Lila asetat, dışa doğru açılan iri kelebek camlar",
+      "lens": {
+        "width": 5.6,
+        "height": 4.3,
+        "p": 2.5,
+        "topFlare": 0.14,
+        "bottomDrop": 0.04,
+        "teardrop": 0.16,
+        "catLift": 0.42
+      },
+      "bridge": 1.5,
+      "rim": {
+        "width": 0.26,
+        "depth": 0.38,
+        "material": "acetate",
+        "color": "#a993c4"
+      },
+      "traits": {
+        "angularity": 0.3,
+        "topWeight": 0.8,
+        "bottomWeight": 0.35
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "modern-cat-eye-mint",
+    "name": "Modern Kedi Gözü",
+    "description": "Mint asetat, keskin kalkık köşeli ince kedi gözü",
+    "src": "/glasses/modern-cat-eye-mint.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "modern-cat-eye-mint",
+      "name": "Modern Kedi Gözü",
+      "description": "Mint asetat, keskin kalkık köşeli ince kedi gözü",
+      "lens": {
+        "width": 5.3,
+        "height": 3.4,
+        "p": 3.2,
+        "topFlare": 0.18,
+        "bottomDrop": 0,
+        "catLift": 0.8
+      },
+      "bridge": 1.6,
+      "rim": {
+        "width": 0.26,
+        "depth": 0.38,
+        "material": "acetate",
+        "color": "#8fbfab"
+      },
+      "traits": {
+        "angularity": 0.55,
+        "topWeight": 1,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "double-bridge-silver",
+    "name": "Çift Köprü Kare",
+    "description": "Gümüş metal, çift köprülü yumuşak kare camlar",
+    "src": "/glasses/double-bridge-silver.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "double-bridge-silver",
+      "name": "Çift Köprü Kare",
+      "description": "Gümüş metal, çift köprülü yumuşak kare camlar",
+      "lens": {
+        "width": 5.3,
+        "height": 4.3,
+        "p": 3.3,
+        "topFlare": 0.02,
+        "bottomDrop": 0,
+        "catLift": 0,
+        "topBridge": 0.17
+      },
+      "bridge": 1.6,
+      "rim": {
+        "width": 0.12,
+        "depth": 0.16,
+        "material": "metal",
+        "color": "#bfc3c9"
+      },
+      "traits": {
+        "angularity": 0.65,
+        "topWeight": 0.3,
+        "bottomWeight": 0
+      },
+      "doubleBridge": true
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "sport-graphite",
+    "name": "Sportif",
+    "description": "Grafit yarım çerçeve, geniş ve yana doğru incelen sportif camlar",
+    "src": "/glasses/sport-graphite.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "sport-graphite",
+      "name": "Sportif",
+      "description": "Grafit yarım çerçeve, geniş ve yana doğru incelen sportif camlar",
+      "lens": {
+        "width": 5.8,
+        "height": 3.7,
+        "p": 3,
+        "topFlare": 0.12,
+        "bottomDrop": 0.06,
+        "teardrop": 0.12,
+        "catLift": 0
+      },
+      "bridge": 1.3,
+      "rim": {
+        "width": 0.3,
+        "depth": 0.42,
+        "material": "acetate",
+        "color": "#2e3640",
+        "style": "half"
+      },
+      "traits": {
+        "angularity": 0.55,
+        "topWeight": 0.6,
+        "bottomWeight": 0.3
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
+  },
+  {
+    "id": "titanium-minimal",
+    "name": "Minimalist Titanyum",
+    "description": "Füme titanyum tarzı ultra ince çerçeve, küçük yumuşak camlar",
+    "src": "/glasses/titanium-minimal.png",
+    "anchors": {
+      "right": {
+        "x": 330,
+        "y": 200
+      },
+      "left": {
+        "x": 870,
+        "y": 200
+      }
+    },
+    "style": {
+      "id": "titanium-minimal",
+      "name": "Minimalist Titanyum",
+      "description": "Füme titanyum tarzı ultra ince çerçeve, küçük yumuşak camlar",
+      "lens": {
+        "width": 5,
+        "height": 3.9,
+        "p": 2.6,
+        "topFlare": 0,
+        "bottomDrop": 0,
+        "catLift": 0
+      },
+      "bridge": 2,
+      "rim": {
+        "width": 0.07,
+        "depth": 0.1,
+        "material": "metal",
+        "color": "#6f757d"
+      },
+      "traits": {
+        "angularity": 0.25,
+        "topWeight": 0,
+        "bottomWeight": 0
+      }
+    },
+    "modes": [
+      "2d",
+      "3d"
+    ]
   }
 ]

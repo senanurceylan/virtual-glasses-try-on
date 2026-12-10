@@ -18,7 +18,7 @@ python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env          # şifreyi doldurun
 .venv/bin/alembic upgrade head   # tabloları oluşturur / günceller (0001 → 0002)
-.venv/bin/python -m app.seed     # 12 gözlük + 4 öneri kuralı (tekrar çalıştırılabilir)
+.venv/bin/python -m app.seed     # 30 gözlük + 4 öneri kuralı (tekrar çalıştırılabilir)
 ```
 
 ### İlk admin hesabı

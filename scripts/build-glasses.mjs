@@ -7,7 +7,16 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import { FRAME_STYLES, frameAttachments, frameLayout, offsetPoints, placedLens } from '../src/core/frameStyles.js';
+import {
+  FRAME_STYLES,
+  frameAttachments,
+  frameLayout,
+  lensUpperArc,
+  offsetPoints,
+  placedLens,
+  rimStyle,
+  topBridgeLayout,
+} from '../src/core/frameStyles.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = join(root, 'assets', 'glasses');
@@ -21,6 +30,7 @@ const X = (x) => 600 + x * PX;
 const Y = (y) => 200 - y * PX;
 const f = (v) => v.toFixed(1);
 const pathOf = (pts) => `M ${pts.map((p) => `${f(X(p.x))} ${f(Y(p.y))}`).join(' L ')} Z`;
+const openPathOf = (pts) => `M ${pts.map((p) => `${f(X(p.x))} ${f(Y(p.y))}`).join(' L ')}`;
 
 /** Rengi açar (k > 0) ya da koyulaştırır (k < 0). */
 function shade(hex, k) {
@@ -38,19 +48,25 @@ function styleSvg(style) {
   const lenses = [-1, 1].map((side) => placedLens(style, side, 144));
   const rims = lenses.map((pts) => offsetPoints(pts, style.rim.width / 2));
   const tortoise = style.id.includes('tortoise');
+  const kind = rimStyle(style);
+  // Şeffaf asetat: çerçeve çizgilerinin opaklığı (yalnızca tanımlıysa yazılır; eski modeller değişmez)
+  const op = style.rim.opacity !== undefined ? ` stroke-opacity="${style.rim.opacity}"` : '';
+  const brow = kind === 'browline';
+  const browPx = (style.rim.browWidth ?? 0.4) * PX;
+  const browColor = style.rim.browColor ?? '#141416';
 
   const half = bridgeX;
-  const bridge = (y, rise) =>
-    `M ${f(X(-half))} ${f(Y(y))} Q ${f(X(0))} ${f(Y(y + rise * 2))} ${f(X(half))} ${f(Y(y))}`;
+  const bridge = (y, rise, h = half) =>
+    `M ${f(X(-h))} ${f(Y(y))} Q ${f(X(0))} ${f(Y(y + rise * 2))} ${f(X(h))} ${f(Y(y))}`;
   const bridgeWidth = (metal ? 0.14 : 0.36) * PX;
 
   const hinge = (side) => {
     const x0 = X(side * (hingeX - 0.15));
     const w = (metal ? 0.3 : 0.55) * PX * side;
     const h = (metal ? 0.22 : 0.5) * PX;
-    return `<path d="M ${f(x0)} ${f(Y(hingeY) - h / 2)} L ${f(x0 + w)} ${f(Y(hingeY) - h / 3)} L ${f(x0 + w)} ${f(Y(hingeY) + h / 3)} L ${f(x0)} ${f(Y(hingeY) + h / 2)} Z" fill="url(#frame)"/>`;
+    return `<path d="M ${f(x0)} ${f(Y(hingeY) - h / 2)} L ${f(x0 + w)} ${f(Y(hingeY) - h / 3)} L ${f(x0 + w)} ${f(Y(hingeY) + h / 3)} L ${f(x0)} ${f(Y(hingeY) + h / 2)} Z" fill="url(#${brow ? 'brow' : 'frame'})"${op.replace('stroke-', 'fill-')}/>`;
   };
-  const pads = metal
+  const pads = metal || kind === 'rimless'
     ? [-1, 1]
         .map(
           (s) => `<path d="M ${f(X(s * half * 0.9))} ${f(Y(bridgeY - 0.1))} Q ${f(X(s * 0.75))} ${f(Y(-0.3))} ${f(X(s * 0.9))} ${f(Y(-0.55))}" fill="none" stroke="url(#frame)" stroke-width="5"/>
@@ -58,6 +74,39 @@ function styleSvg(style) {
         )
         .join('\n    ')
     : '';
+
+  // Tam çerçeve (eski modellerin çizimi birebir korunur) — browline'da ince metal çerçeve + kaş
+  function fullRim() {
+    const highlight = rims
+      .map((pts) => `<path d="${pathOf(pts.filter((p) => p.y > frameLayout(style).centerY + style.lens.height * 0.3))}" fill="none" stroke="#ffffff" stroke-opacity="${metal ? 0.45 : 0.18}" stroke-width="${metal ? 2 : 4}" stroke-linecap="round"/>`.replace(' Z"', '"'))
+      .join('\n  ');
+    const browArcs = brow
+      ? `
+  ${[-1, 1].map((side) => `<path d="${openPathOf(offsetPoints(lensUpperArc(style, side), style.rim.width).filter((_, i, a) => i > 1 && i < a.length - 2))}" fill="none" stroke="url(#brow)" stroke-width="${f(browPx)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('\n  ')}
+  ${[-1, 1].map((side) => `<path d="${openPathOf(offsetPoints(lensUpperArc(style, side), style.rim.width + (style.rim.browWidth ?? 0.4) * 0.3).filter((_, i, a) => i > 3 && i < a.length - 4))}" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round"/>`).join('\n  ')}`
+      : '';
+    return `${rims.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="url(#frame)" stroke-width="${f(rimPx)}" stroke-linejoin="round"${op}/>`).join('\n  ')}${
+      tortoise
+        ? `
+  ${rims.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="url(#spots)" stroke-width="${f(rimPx)}" stroke-linejoin="round"/>`).join('\n  ')}`
+        : ''
+    }${browArcs}
+  ${highlight}`;
+  }
+
+  // Yarım çerçeve: kalın üst yay + camı alttan saran ince misina
+  function halfRim() {
+    const arcs = [-1, 1].map((side) => offsetPoints(lensUpperArc(style, side), style.rim.width / 2));
+    return `${lenses.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="#9aa5b1" stroke-opacity="0.85" stroke-width="2"/>`).join('\n  ')}
+  ${arcs.map((pts) => `<path d="${openPathOf(pts)}" fill="none" stroke="url(#frame)" stroke-width="${f(rimPx)}" stroke-linecap="round" stroke-linejoin="round"${op}/>`).join('\n  ')}
+  ${arcs.map((pts) => `<path d="${openPathOf(pts.filter((_, i, a) => i > 2 && i < a.length - 3))}" fill="none" stroke="#ffffff" stroke-opacity="${metal ? 0.45 : 0.18}" stroke-width="${metal ? 2 : 3}" stroke-linecap="round"/>`).join('\n  ')}`;
+  }
+
+  // Çerçevesiz: yalnızca cilalı cam kenarı ve üstte hafif parlama
+  function rimlessEdge() {
+    return `${lenses.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="#a9b6c3" stroke-opacity="0.95" stroke-width="3.2"/>`).join('\n  ')}
+  ${lenses.map((pts) => `<path d="${pathOf(offsetPoints(pts, -0.06))}" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.6"/>`).join('\n  ')}`;
+  }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!--
@@ -71,7 +120,16 @@ function styleSvg(style) {
       <stop offset="0" stop-color="${shade(color, metal ? 0.55 : 0.25)}"/>
       <stop offset="${metal ? 0.5 : 0.35}" stop-color="${color}"/>
       <stop offset="1" stop-color="${shade(color, -0.45)}"/>
-    </linearGradient>
+    </linearGradient>${
+      brow
+        ? `
+    <linearGradient id="brow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${shade(browColor, 0.25)}"/>
+      <stop offset="0.35" stop-color="${browColor}"/>
+      <stop offset="1" stop-color="${shade(browColor, -0.45)}"/>
+    </linearGradient>`
+        : ''
+    }
     <radialGradient id="glass" cx="0.45" cy="0.4" r="0.75">
       <stop offset="0" stop-color="#c8d8ea" stop-opacity="0.06"/>
       <stop offset="1" stop-color="#7d93ad" stop-opacity="0.2"/>
@@ -93,16 +151,10 @@ function styleSvg(style) {
   <path d="${bridge(bridgeY, 0.22)}" fill="none" stroke="url(#frame)" stroke-width="${f(bridgeWidth)}" stroke-linecap="round"/>${
     style.doubleBridge
       ? `
-  <path d="${bridge(bridgeY + style.lens.height * 0.32, 0.02)}" fill="none" stroke="url(#frame)" stroke-width="${f(bridgeWidth * 0.8)}" stroke-linecap="round"/>`
+  <path d="${bridge(topBridgeLayout(style).y, 0.02, topBridgeLayout(style).half)}" fill="none" stroke="url(#frame)" stroke-width="${f(bridgeWidth * 0.8)}" stroke-linecap="round"/>`
       : ''
   }
-  ${rims.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="url(#frame)" stroke-width="${f(rimPx)}" stroke-linejoin="round"/>`).join('\n  ')}${
-    tortoise
-      ? `
-  ${rims.map((pts) => `<path d="${pathOf(pts)}" fill="none" stroke="url(#spots)" stroke-width="${f(rimPx)}" stroke-linejoin="round"/>`).join('\n  ')}`
-      : ''
-  }
-  ${rims.map((pts) => `<path d="${pathOf(pts.filter((p) => p.y > frameLayout(style).centerY + style.lens.height * 0.3))}" fill="none" stroke="#ffffff" stroke-opacity="${metal ? 0.45 : 0.18}" stroke-width="${metal ? 2 : 4}" stroke-linecap="round"/>`.replace(' Z"', '"')).join('\n  ')}
+  ${kind === 'full' || brow ? fullRim() : kind === 'half' ? halfRim() : rimlessEdge()}
   ${pads}
 </svg>
 `;

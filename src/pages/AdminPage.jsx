@@ -226,7 +226,7 @@ export function CatalogTable({ items, onEdit, onToggle, busySlug }) {
           {items.map((g) => (
             <tr key={g.slug} className={g.is_active ? '' : 'is-inactive'}>
               <td>
-                <img className="admin-thumb" src={g.image_path} alt="" />
+                <img className="admin-thumb" src={g.image_path} alt="" loading="lazy" decoding="async" />
               </td>
               <td>
                 <strong>{g.name}</strong>

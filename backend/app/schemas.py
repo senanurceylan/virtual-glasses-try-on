@@ -221,7 +221,8 @@ class FavoriteList(BaseModel):
 
 
 class LensParams(BaseModel):
-    """Süperelips cam hattı (src/core/frameStyles.js). Aralıklar mevcut 6 modeli kapsayacak şekilde seçildi."""
+    """Cam hattı (src/core/frameStyles.js): süperelips ya da (sides verilirse) yuvarlatılmış çokgen.
+    Son dört alan isteğe bağlıdır; verilmezse eski davranış geçerlidir."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -232,6 +233,10 @@ class LensParams(BaseModel):
     bottomDrop: float = Field(default=0, ge=0, le=0.5)
     teardrop: float | None = Field(default=None, ge=0, le=0.5)
     catLift: float = Field(default=0, ge=0, le=1.0)
+    sides: int | None = Field(default=None, ge=5, le=12, description="çokgen cam: kenar sayısı")
+    polyRotation: float | None = Field(default=None, ge=-30, le=30, description="çokgen dönüşü (derece)")
+    polyRound: float | None = Field(default=None, ge=0, le=0.5, description="çokgen köşe yuvarlatma")
+    topBridge: float | None = Field(default=None, ge=0.05, le=0.3, description="çift köprüde üst köprü yüksekliği")
 
 
 class RimParams(BaseModel):
@@ -241,6 +246,10 @@ class RimParams(BaseModel):
     depth: float = Field(ge=0.05, le=0.8, description="cm")
     material: Literal["acetate", "metal"]
     color: str = Field(pattern=COLOR_RE, examples=["#111113"])
+    style: Literal["full", "half", "rimless", "browline"] | None = None
+    opacity: float | None = Field(default=None, ge=0.2, le=1, description="şeffaf asetat")
+    browWidth: float | None = Field(default=None, ge=0.1, le=0.7, description="clubmaster kaşı (cm)")
+    browColor: str | None = Field(default=None, pattern=COLOR_RE)
 
 
 class TraitParams(BaseModel):

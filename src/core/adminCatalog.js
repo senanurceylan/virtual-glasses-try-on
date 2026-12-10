@@ -55,6 +55,16 @@ export function emptyForm(imagePath = '') {
   };
 }
 
+/**
+ * Formda alanı olmayan geometri parametreleri (çokgen cam, çerçeve tipi, şeffaflık, clubmaster kaşı, üst köprü).
+ * Formda düzenlenmezler ama düzenlemede kaybolmasınlar diye olduğu gibi geri gönderilirler.
+ */
+function extraParams(g) {
+  const known = { lens: new Set(NUMBER_FIELDS.filter(([gr]) => gr === 'lens').map(([, n]) => n)), rim: new Set(['width', 'depth', 'material', 'color']) };
+  const pick = (group) => Object.fromEntries(Object.entries(g[group] ?? {}).filter(([k, v]) => !known[group].has(k) && v !== null && v !== undefined));
+  return { lens: pick('lens'), rim: pick('rim') };
+}
+
 /** API'deki gözlük (AdminGlasses ya da katalog öğesi) → form durumu. */
 export function glassesToForm(g) {
   const form = emptyForm(g.image_path);
@@ -71,6 +81,7 @@ export function glassesToForm(g) {
   form.double_bridge = Boolean(g.double_bridge);
   form.sort_order = g.sort_order === undefined ? '' : String(g.sort_order);
   form.is_active = g.is_active ?? true;
+  form.extra = extraParams(g);
   return form;
 }
 
@@ -110,6 +121,8 @@ export function formToPayload(form, { create }) {
     if (group) body[group][field] = value;
     else body[field] = value;
   }
+  Object.assign(body.lens, form.extra?.lens);
+  Object.assign(body.rim, form.extra?.rim);
   const order = String(form.sort_order ?? '').trim();
   if (order !== '') {
     const n = Number(order);

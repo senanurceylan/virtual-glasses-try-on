@@ -236,10 +236,13 @@ enjeksiyonu testlerle denendi.
   - istatistiksel karşılaştırma (bootstrap güven aralıkları, McNemar);
   - modelin bağımlılıksız JSON olarak dışa aktarılması;
   - tarayıcı ile Python arasında birebir aynı özellik hesabı.
+- **Parametrik gözlük kataloğu:** 30 model tek bir parametrik tanımdan üretilir. Her model süperelips ya da
+  çokgen cam; tam, yarım, çerçevesiz veya clubmaster çerçeve; şeffaf asetat seçeneklerinden oluşur ve aynı
+  tanımdan hem 2D PNG hem 3D model çıkar. Bir test, her modelde 2D ve 3D cam hattının aynı olduğunu denetler.
 - **Gizlilik odaklı tasarım:** Sunucuya yalnızca 21 sayı gider. Bu bir testle de doğrulanıyor.
 - **Dürüst değerlendirme:** Geometrik yöntemin ölçülen başarısı (0.415) ve SVM'in sınırlamaları gizlenmeden
   raporlandı.
-- **Test kapsamı:** 599 otomatik test (frontend 406, backend 193).
+- **Test kapsamı:** 711 otomatik test (frontend 511, backend 200).
 
 ### 21. Hangi kısımlar hazır model, hangileri kendi eğittiğiniz model?
 
@@ -266,5 +269,5 @@ enjeksiyonu testlerle denendi.
 | SVM hiperparametreleri | C = 30, γ = 0.25/21, 2508 destek vektörü |
 | SVM tek tahmin | ≈ 0.26 ms |
 | JS ↔ Python özellik farkı | en fazla 5.7 × 10⁻¹⁴ |
-| Testler | 599 (frontend 406, backend 193) |
-| Gözlük kataloğu | 12 parametrik model (2D + 3D) |
+| Testler | 711 (frontend 511, backend 200) |
+| Gözlük kataloğu | 30 parametrik model (2D + 3D), 5 şekil grubu |

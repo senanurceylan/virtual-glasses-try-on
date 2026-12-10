@@ -7,6 +7,10 @@ Chrome, `http://localhost:5173`, backend açık (`uvicorn`), Algoritma Modu aç�
 - [ ] Kamera açılıyor; 2D/3D gözlük, One Euro filtresi ve katalog önceki gibi çalışıyor.
 - [ ] Katalogdaki yeni 6 model (Oval, Büyük Kare, Panto, İnce Dikdörtgen, Kedi Gözü, Yuvarlak Kemik) hem 2D hem 3D modda
       göz hizasına oturuyor; 3D'de saplar başı çevirince kafanın arkasında gizleniyor.
+- [ ] Katalogdaki 30 modelden en az şu tarzlar 2D ve 3D modda denendi: Clubmaster (kaş göz hizasının üstünde), Çerçevesiz
+      ve Yarım Çerçeve (cam kenarı/misina kamera görüntüsünde seçilebiliyor), Şeffaf Kristal, Altıgen / Geometrik Asimetrik,
+      Kelebek ve Sportif (yüz genişliğini aşmıyor), Pilot Altın ve Çift Köprü Kare (üst köprü çerçeveye bitişik).
+- [ ] Katalog filtreleri (şekil grubu, malzeme) kamera açıkken modeli değiştirmeden çalışıyor; seçilen model filtrelenince de deneme sürüyor.
 - [ ] Yüz analizi → **Geometrik**: sonuç ve öneriler önceki davranışla aynı.
 - [ ] **SVM (ML)**: ~30 geçerli kareden sonra (birkaç saniye) "SVM tahmini (5 sınıf)" ve "x/4" oy çubukları görünüyor;
       **yüzde (%) gösterilmiyor**.
