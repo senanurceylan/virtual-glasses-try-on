@@ -3,7 +3,7 @@
 FastAPI + PostgreSQL ile gözlük kataloğu, öneri kuralları, değerlendirmeler, kullanıcı hesapları, admin
 paneli ve yüz şekli SVM tahmin uçlarını sunan API. Frontend `/api` isteklerini Vite proxy ile buraya yönlendirir.
 
-> Gizlilik: Kamera görüntüsü, yüz noktaları ya da kişisel yüz verisi bu API'ye gönderilmez ve veri tabanında saklanmaz.
+> Gizlilik: Kamera görüntüsü ve yüz noktaları bu API'ye gönderilmez; veri tabanında hiçbir yüz verisi saklanmaz.
 > SVM modunda yalnızca 21 geometrik oran işlenir; saklanmaz ve günlüğe yazılmaz.
 > Hesap tablosu yalnızca e-posta, görünen ad, parola özeti (scrypt), rol ve durum tutar.
 

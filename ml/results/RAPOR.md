@@ -197,6 +197,7 @@ ml/.venv/bin/python -I ml/extract_features.py --data "$D"   # ~1 dk: noktalar ve
 ml/.venv/bin/python -I ml/audit.py                          # kopyalar, gruplar
 ml/.venv/bin/python -I ml/train.py                          # ~7 dk: iç içe CV, nihai modeller, test
 ml/.venv/bin/python -I ml/plot_results.py                   # grafikler
+ml/.venv/bin/python -I ml/export_model.py                   # uygulamanın kullandığı SVM JSON dosyası
 ```
 
 Eğitilen modeller `ml/out/models/` klasöründe (103 MB, Git dışında). Bu klasör ve `ml/out` Git'e eklenmez;

@@ -55,8 +55,13 @@ yapılacağını yazar. SVM model dosyası yoksa uyarı verir ve geri kalan her 
 1. **Gereksinimler:** Node.js ≥ 20, Python 3.13, PostgreSQL 16 (`brew install node python@3.13 postgresql@16`),
    Google Chrome.
 2. **Frontend:** `npm install` ve `npm run model` (MediaPipe yüz modeli; ayrıntı aşağıda).
-3. **Veri tabanı:** `brew services start postgresql@16`; ardından bir kullanıcı ile `sanal_gozluk` ve
-   `sanal_gozluk_test` veri tabanlarını oluşturun (`createdb`).
+3. **Veri tabanı:** `brew services start postgresql@16`; ardından bir kullanıcı (parola sorulur) ve iki veri tabanı:
+   ```bash
+   export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
+   createuser --pwprompt sanal_gozluk
+   createdb -O sanal_gozluk sanal_gozluk
+   createdb -O sanal_gozluk sanal_gozluk_test
+   ```
 4. **Backend:** [backend/README.md › Kurulum](backend/README.md#kurulum-backend-klasöründe): sanal ortam,
    `pip install -r requirements.txt`, `cp .env.example .env` (bağlantı bilgilerini doldurun),
    `alembic upgrade head`, `python -m app.seed`.
@@ -139,8 +144,8 @@ yoksa SVM modu "kullanılamıyor" der, uygulamanın geri kalanı etkilenmez.
 - Birleştirme, gözlük çizildikten hemen sonra aynı kare içinde yapılır. Böylece gözlük kameraya göre kaymaz ve
   WebGL tamponu temizlenmeden okunur.
 - Görüntü ya da kamera karesi **hiçbir sunucuya gönderilmez**. Ağ isteği yalnızca `src/api/client.js`
-  üzerinden yapılır ve yalnızca katalog, puan/yorum, favori ve hesap verisi taşır; kamera karesi, yüz
-  noktaları ve yüz oranları bu istemciye hiç verilmez. Bir test, başka hiçbir dosyada `fetch`, XHR,
+  üzerinden yapılır ve yalnızca katalog, puan/yorum, favori, hesap verisi ve (yalnızca SVM / Karşılaştır
+  modunda) 21 geometrik oranı taşır; kamera karesi ve yüz noktaları bu istemciye hiç verilmez. Bir test, başka hiçbir dosyada `fetch`, XHR,
   `sendBeacon` ya da WebSocket kullanılmadığını denetler. Yalnızca **İndir**'e basarsanız dosya
   bilgisayarınıza kaydedilir.
 - Ekran görüntüsünde yüz noktaları ve geometri katmanları yer almaz; yalnızca kamera ve gözlük vardır.

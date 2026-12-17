@@ -91,7 +91,7 @@ Karşılaştırmalar:
 - [ ] 3D gözlük kafa pozunu izliyor; yana dönünce saplar kafanın arkasında gizleniyor (occlusion)
 - [ ] One Euro açıkken sabit başta gözlük titremiyor, kapalıyken hafif titreme görülüyor
 - [ ] Yüz şekli: düz bakınca birkaç saniyede tahmin; baş dönük, ağız açık, uzak durumlarda uyarı
-- [ ] Altı gözlük modeli 2D ve 3D'de seçilebiliyor; önerilen modeller ★ ile işaretli
+- [ ] Gözlük modelleri 2D ve 3D'de seçilebiliyor; önerilen modeller ★ ile işaretli
 - [ ] Algoritma Modu açılıp kapanıyor, katmanlar ayrı ayrı çalışıyor
 - [ ] Ekran görüntüsü alınıyor, önizleme ve indirme çalışıyor
 - [ ] Performans ölçümü protokolü tamamlanıyor, ayarlar geri yükleniyor

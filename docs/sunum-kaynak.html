@@ -227,7 +227,7 @@ code { font-family: Menlo, monospace; font-size: .9em; background: #e8edf3; padd
   <div class="cols">
     <div><ul>
       <li>Tarayıcı, biriktirilen ölçümlerden <b>21 sayı</b> çıkarır ve <code>POST /api/ml/face-shape/predict</code> ile gönderir</li>
-      <li>Sunucu JSON model dosyasını (SHA-256 manifest ile doğrulanmış) yükler; saf Python OvO SVM, ~0.26 ms</li>
+      <li>Sunucu JSON model dosyasını (SHA-256 manifest ile doğrulanmış) yükler; saf Python OvO SVM, ~5 ms</li>
       <li>Üç mod: <b>Geometrik</b> · <b>SVM</b> · <b>Karşılaştır</b></li>
       <li>Yüzde güven gösterilmez; yalnızca ikili oylar gösterilir (SVM olasılık vermez)</li>
       <li>Sunucu ya da model yoksa geometrik analiz çalışmaya devam eder</li>

@@ -27,7 +27,7 @@ kısaca gösterilir.
 | 1:15–2:15 | **3. Algoritma Modu** | Araç çubuğunda **Algoritma**'yı açın. Önce **Yalnızca yüz noktaları**, sonra **Varsayılan katmanlar**. Başı yatırın. | "Renkli bölgeler göz, kaş, burun ve dudak. Beyaz halkalar gözlüğün kullandığı dört nokta. d gözler arası mesafe, θ eğim açısı. Panelde canlı afin matris var. Gri halka ham ölçüm, yeşil halka One Euro ile filtrelenmiş değer." |
 | 2:15–3:00 | **4. 3D ve örtme** | **3D**'ye geçin, başı yavaşça yana çevirin. **3 · 3D kafa pozu → Occlusion maskelerini göster**'i açıp kapatın. | "MediaPipe'ın dönüşüm matrisinden kafa yönünü alıyoruz (yaw, pitch, roll). Görünmez yüz ağı ve kafa elipsoidi derinlik tamponuna yazılıyor; sap kafanın arkasına geçince gizleniyor." |
 | 3:00–4:30 | **5. Yüz şekli: Geometrik → SVM → Karşılaştır** | Algoritma Modu kapalı, mod 2D. Düz bakın, ilerleme dolsun. Yüz analizi panelinde sırayla **Geometrik**, **SVM (ML)** ve **Karşılaştır**'ı açın. Sonra Algoritma Modu'nda adım 7'yi açıp istek sayacını gösterin. | "Geometrik yöntem oranları altı prototiple karşılaştırıyor. SVM'i kendimiz 4846 görüntüyle eğittik. Tarayıcı sunucuya yalnızca 21 sayı gönderiyor. Test kümesinde makro F1 geometrik yöntemde 0.415, SVM'de 0.705. **Bu, veri setindeki etiketlerle uyum; gerçek yüz şekli doğruluğu değil.** Yüzde güven göstermiyoruz, yalnızca ikili oyları gösteriyoruz." |
-| 4:30–5:15 | **6. Performans** | Alttaki FPS çubuğunu gösterin. **📷 Ekran görüntüsü** alıp önizlemeyi açın. | "Kameranın sınırı olan 30 FPS'te çalışıyor. Kare işleme süresinin büyük kısmı yüz tespiti. SVM tahmini sunucuda yaklaşık 0.26 ms ve en fazla iki saniyede bir gönderiliyor. Ölçümler tek cihazda (MacBook Air M2) yapıldı." |
+| 4:30–5:15 | **6. Performans** | Alttaki FPS çubuğunu gösterin. **📷 Ekran görüntüsü** alıp önizlemeyi açın. | "Kameranın sınırı olan 30 FPS'te çalışıyor. Kare işleme süresinin büyük kısmı yüz tespiti. SVM tahmini sunucuda yaklaşık 5 ms ve en fazla iki saniyede bir gönderiliyor. Ölçümler tek cihazda (MacBook Air M2) yapıldı." |
 | 5:15–6:15 | **7. Hesap ve yönetici (destekleyici)** | Kullanıcı olarak giriş yapın, bir çerçeveyi favorilere ekleyin ve yorum yazın. Yönetici olarak giriş yapıp **Admin paneli → Kullanıcılar / Yorumlar**'ı gösterin. | "Veriler PostgreSQL'de. Parolalar scrypt ile saklanıyor, oturum HttpOnly çerezde. Yönetici yetkisi her istekte sunucuda denetleniyor." |
 | 6:15–7:00 | **8. Kapanış** | Sunumun son slaytı. | "Kod 711 otomatik testle doğrulandı (frontend 511, backend 200). Sınırlamalar: veri seti yalnızca ünlü kadın fotoğrafları, etiketler gürültülü, elmas sınıfı yok, model tek fotoğrafla eğitildi ve canlı akıştaki başarısı ölçülmedi." |
 
@@ -48,7 +48,7 @@ Ayrıntılı cevaplar [`savunma-hazirlik.md`](savunma-hazirlik.md) dosyasındad�
   Bu, veri setinin etiketleriyle uyumdur; etiketler gürültülü olduğundan gerçek doğruluk bilinmiyor. Canlı
   kamerada ayrıca ölçülmedi.
 - **"Neden SVM, neden RF değil?"** İç içe çapraz doğrulamada ve testte SVM daha iyiydi (0.705'e karşı 0.672;
-  McNemar p ≈ 0.007). Ayrıca model küçük ve tahmini yaklaşık 0.26 ms.
+  McNemar p ≈ 0.007). Ayrıca model küçük ve tahmini hızlı (sunucuda yaklaşık 5 ms).
 - **"30 FPS'ten hızlı olabilir mi?"** Kamera 30 FPS veriyor. Daha hızlı bir kamerada daha yüksek FPS mümkün
   olabilir, ancak bu ölçülmedi.
 

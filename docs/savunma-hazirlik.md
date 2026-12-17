@@ -9,7 +9,7 @@ Her cevabın ilk cümlesi tek başına söylenebilecek kısa cevaptır, sonrası
 ### 1. Projenin amacı nedir?
 
 Kullanıcının bilgisayar kamerasında gözlüğü **gerçek zamanlı** olarak denemesini sağlamak ve yüz şekline göre
-çerçeve önermek. Her şey tarayıcıda çalışır; kamera görüntüsü hiçbir sunucuya gönderilmez. İkinci amaç eğitim
+çerçeve önermek. Görüntü işleme tarayıcıda çalışır; kamera görüntüsü hiçbir sunucuya gönderilmez. İkinci amaç eğitim
 amaçlıdır: **Algoritma Modu**, yüz noktalarını, ölçümleri, afin matrisi ve filtreleri canlı görüntünün üzerinde
 göstererek görüntü işleme adımlarını görünür yapar.
 
@@ -135,7 +135,8 @@ bir oy verir ve en çok oyu alan sınıf seçilir. Arayüzde gösterilen "x/4" o
 1. **Daha iyi sonuç verdi.** Model seçimi test kümesine bakmadan, geliştirme kümesinde iç içe çapraz
    doğrulamayla yapıldı ve en iyi çıkan SVM oldu. Testte de makro F1 SVM için 0.705, RF için 0.672. McNemar
    testine göre bu fark anlamlı (p ≈ 0.007).
-2. **Hızlı ve küçük.** Tek tahmin yaklaşık 0.26 ms; RF'de yaklaşık 6.5 ms.
+2. **Hızlı ve küçük.** scikit-learn'de tek tahmin yaklaşık 0.26 ms, RF'de yaklaşık 6.5 ms. Uygulamadaki saf
+   Python sürümü yaklaşık 5 ms sürer.
 3. **Bağımlılık gerektirmiyor.** Model bir JSON dosyası olarak dışa aktarıldı ve sunucuda saf Python ile
    çalışıyor. Sunucuda scikit-learn kurmaya gerek yok. Dosyanın bütünlüğü SHA-256 manifest ile doğrulanıyor.
 4. **Özellik sayısı az, örnek sayısı orta düzeyde.** Bu durumda RBF-SVM bilinen, güçlü bir seçimdir.
@@ -267,7 +268,7 @@ enjeksiyonu testlerle denendi.
 | RF (21 özellik) test | makro F1 0.672, doğruluk 0.675 |
 | Geometrik test | makro F1 0.415, doğruluk 0.465 |
 | SVM hiperparametreleri | C = 30, γ = 0.25/21, 2508 destek vektörü |
-| SVM tek tahmin | ≈ 0.26 ms |
+| SVM tek tahmin | ≈ 0.26 ms (scikit-learn), ≈ 5 ms (uygulamada, saf Python) |
 | JS ↔ Python özellik farkı | en fazla 5.7 × 10⁻¹⁴ |
 | Testler | 711 (frontend 511, backend 200) |
 | Gözlük kataloğu | 30 parametrik model (2D + 3D), 5 şekil grubu |
