@@ -543,7 +543,7 @@ içindir: her admin isteği sunucuda yeniden denetlenir. Kayıt formu her zaman 
 sunucuda çalıştırılan komutla oluşturulur.
 
 **Katalog yönetimi ve 2D/3D varlıklar:** Yeni gözlüğün 2D görseli `public/glasses/` altındaki mevcut PNG'lerden
-seçilir (1200×460, göz noktaları sabit). 3D model aynı parametrelerden (cam, köprü, çerçeve) tarayıcıda üretilir.
+seçilir (1200×490, göz noktaları sabit). 3D model aynı parametrelerden (cam, köprü, çerçeve) tarayıcıda üretilir.
 Yeni bir çerçeve için özel PNG gerekiyorsa önce `npm run glasses` ile üretilmelidir; panel dosya yüklemez.
 Gözlükler silinmez, pasife alınır: katalogdan ve önerilerden kalkar, yorum ve favorileri korunur.
 

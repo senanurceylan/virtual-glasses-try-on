@@ -132,7 +132,7 @@ export function GlassesForm({ initial, create, images, templates, busy, error, o
             </div>
           )}
           <p className="muted small">
-            2D modda bu PNG kullanılır (1200×460, göz noktaları 330/870, 200). 3D model aşağıdaki parametrelerden
+            2D modda bu PNG kullanılır (1200×490, göz noktaları 330/870, 230). 3D model aşağıdaki parametrelerden
             tarayıcıda üretilir. Yeni bir PNG için <code>npm run glasses</code> gerekir.
           </p>
           <div className="field field--inline">

@@ -84,7 +84,7 @@ export function GlassesCatalog({ recommendations, selectedId, onSelect, catalog 
                 </span>
               )}
               <span className="glasses-card-img">
-                <img src={g.src} alt="" loading="lazy" decoding="async" width="1200" height="460" />
+                <img src={g.src} alt="" loading="lazy" decoding="async" width="1200" height="490" />
               </span>
               <span className="glasses-card-name">{g.name}</span>
               <span className="glasses-card-desc">{g.description}</span>

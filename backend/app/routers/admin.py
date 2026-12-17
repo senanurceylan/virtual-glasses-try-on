@@ -1,7 +1,7 @@
 """Admin uçları: istatistikler, katalog yönetimi, kullanıcılar ve yorum denetimi. Tümü admin rolü ister.
 
 Katalog yönetimi mevcut 2D/3D varlıklarla uyumludur:
-- 2D görsel yalnızca public/glasses altındaki mevcut PNG'lerden seçilebilir (1200×460, göz noktaları sabit).
+- 2D görsel yalnızca public/glasses altındaki mevcut PNG'lerden seçilebilir (1200×490, göz noktaları sabit).
 - 3D model aynı parametrelerden (lens, bridge, rim) tarayıcıda üretilir; ek dosya gerekmez.
 - Gözlükler silinmez, pasife alınır: yorum ve favoriler korunur, katalogdan gizlenir.
 """

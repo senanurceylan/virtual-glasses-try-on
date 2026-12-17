@@ -69,7 +69,7 @@ export const FRAME_STYLES = [
     id: 'aviator-silver',
     name: 'Aviator',
     description: 'Gümüş metal, aşağı doğru genişleyen damla camlar',
-    lens: { width: 5.2, height: 4.6, p: 2.6, topFlare: -0.02, bottomDrop: 0.1, teardrop: 0.18, catLift: 0 },
+    lens: { width: 5.2, height: 4.6, p: 2.6, topFlare: -0.02, bottomDrop: 0.1, teardrop: 0.18, catLift: 0, topBridge: 0.17 },
     bridge: 1.5,
     rim: { width: 0.11, depth: 0.15, material: 'metal', color: '#b9bdc4' },
     traits: { angularity: 0.2, topWeight: 0, bottomWeight: 1 },

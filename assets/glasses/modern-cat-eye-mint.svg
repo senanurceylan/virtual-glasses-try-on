@@ -2,9 +2,9 @@
 <!--
   Modern Kedi Gözü: Mint asetat, keskin kalkık köşeli ince kedi gözü
   Bu dosya scripts/build-glasses.mjs tarafından core/frameStyles.js'ten üretilir; elle düzenlemeyin.
-  Göz bebekleri (330, 200) ve (870, 200): 540 px = 6.3 cm. 3D modelle aynı ölçüler.
+  Çizim koordinatlarında göz bebekleri (330, 200) ve (870, 200): 540 px = 6.3 cm. 3D modelle aynı ölçüler.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 -30 1200 490">
   <defs>
     <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#abcfc0"/>

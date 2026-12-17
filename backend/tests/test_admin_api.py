@@ -68,7 +68,7 @@ def test_create_glasses_appears_in_public_catalog(admin_client, client):
     assert r.status_code == 201, r.text
     g = r.json()
     assert g["modes"] == ["2d", "3d"]
-    assert g["anchors"] == {"right": {"x": 330, "y": 200}, "left": {"x": 870, "y": 200}}  # 2D PNG sözleşmesi
+    assert g["anchors"] == {"right": {"x": 330, "y": 230}, "left": {"x": 870, "y": 230}}  # 2D PNG sözleşmesi
     assert g["sort_order"] == 31 and g["is_active"] is True
     assert "teardrop" not in g["lens"]  # boş isteğe bağlı alan saklanmaz
     catalog = client.get("/api/catalog").json()

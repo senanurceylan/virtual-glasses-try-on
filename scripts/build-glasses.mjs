@@ -17,15 +17,18 @@ import {
   rimStyle,
   topBridgeLayout,
 } from '../src/core/frameStyles.js';
+import { ANCHORS, IMAGE_SIZE } from '../src/render/glassesCatalog.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = join(root, 'assets', 'glasses');
 const outDir = join(root, 'public', 'glasses');
 mkdirSync(outDir, { recursive: true });
 
-// 2D yerleştirme referansı (glassesCatalog.js ile aynı): göz bebekleri (330, 200) ve (870, 200),
+// SVG çizim koordinatlarında göz bebekleri (330, 200) ve (870, 200); viewBox yukarıdan TOP px genişletilir,
+// PNG'de göz noktaları glassesCatalog.js'teki ANCHORS'a (y = 200 + TOP) denk gelir.
 // aradaki 540 px = 6.3 cm → 1 cm = 85.71 px. Gözlük koordinatından (cm, y yukarı) görsele:
 const PX = 540 / 6.3;
+const TOP = ANCHORS.right.y - 200;
 const X = (x) => 600 + x * PX;
 const Y = (y) => 200 - y * PX;
 const f = (v) => v.toFixed(1);
@@ -112,9 +115,9 @@ function styleSvg(style) {
 <!--
   ${style.name}: ${style.description}
   Bu dosya scripts/build-glasses.mjs tarafından core/frameStyles.js'ten üretilir; elle düzenlemeyin.
-  Göz bebekleri (330, 200) ve (870, 200): 540 px = 6.3 cm. 3D modelle aynı ölçüler.
+  Çizim koordinatlarında göz bebekleri (330, 200) ve (870, 200): 540 px = 6.3 cm. 3D modelle aynı ölçüler.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460">
+<svg xmlns="http://www.w3.org/2000/svg" width="${IMAGE_SIZE.width}" height="${IMAGE_SIZE.height}" viewBox="0 ${-TOP} ${IMAGE_SIZE.width} ${IMAGE_SIZE.height}">
   <defs>
     <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${shade(color, metal ? 0.55 : 0.25)}"/>
@@ -160,13 +163,23 @@ function styleSvg(style) {
 `;
 }
 
+/** Görselin dört kenarından birinde saydam olmayan piksel varsa çerçeve kesiliyor demektir. */
+function touchesEdge({ width, height, pixels }) {
+  const alpha = (x, y) => pixels[(y * width + x) * 4 + 3];
+  for (let x = 0; x < width; x++) if (alpha(x, 0) || alpha(x, height - 1)) return true;
+  for (let y = 0; y < height; y++) if (alpha(0, y) || alpha(width - 1, y)) return true;
+  return false;
+}
+
 for (const style of FRAME_STYLES.filter((s) => !s.handDrawnSvg)) {
   writeFileSync(join(srcDir, `${style.id}.svg`), styleSvg(style));
 }
 
 for (const file of readdirSync(srcDir).filter((name) => name.endsWith('.svg'))) {
   const svg = readFileSync(join(srcDir, file));
-  const png = new Resvg(svg, { background: 'rgba(0,0,0,0)' }).render().asPng();
+  const image = new Resvg(svg, { background: 'rgba(0,0,0,0)' }).render();
+  if (touchesEdge(image)) throw new Error(`${file}: çerçeve görselin sınırında kesiliyor`);
+  const png = image.asPng();
   const out = join(outDir, `${basename(file, '.svg')}.png`);
   writeFileSync(out, png);
   console.log(`${file} → public/glasses/${basename(out)} (${(png.length / 1024).toFixed(0)} KB)`);

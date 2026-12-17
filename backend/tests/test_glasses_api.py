@@ -54,7 +54,7 @@ def test_glasses_detail(client):
     assert g["name"] == "Aviator"
     assert g["double_bridge"] is True
     assert g["hand_drawn_svg"] is False
-    assert g["anchors"] == {"right": {"x": 330, "y": 200}, "left": {"x": 870, "y": 200}}
+    assert g["anchors"] == {"right": {"x": 330, "y": 230}, "left": {"x": 870, "y": 230}}
     assert {"width", "height", "p"} <= set(g["lens"])
     assert {"angularity", "topWeight", "bottomWeight"} <= set(g["traits"])
 

@@ -303,8 +303,8 @@ Gözlük sapları kafa yana döndüğünde kafanın arkasında kalmalıdır. Bun
 
 ### 10.1 Afin dönüşüm [Teorik + uygulama]
 
-Gözlük görseli 1200×460 piksellik bir PNG'dir. Görseldeki göz noktaları (çapalar) a_R = (330, 200) ve
-a_L = (870, 200) konumundadır; aralarındaki mesafe d_g = 540 px, açıları θ_g = 0'dır. Dönüşüm, görseli bu
+Gözlük görseli 1200×490 piksellik bir PNG'dir. Görseldeki göz noktaları (çapalar) a_R = (330, 230) ve
+a_L = (870, 230) konumundadır; aralarındaki mesafe d_g = 540 px, açıları θ_g = 0'dır. Dönüşüm, görseli bu
 çapalar yüzdeki göz merkezlerine oturacak şekilde ölçekler, döndürür ve öteler [6]:
 
 ```
@@ -1064,9 +1064,15 @@ Bu ikinci genişletmede iki öneri testi daha genelleştirilmiştir:
   Yeni Modern Kedi Gözü bu ölçütle ilk sıraya geçmiştir.
 - Katalog boyutuna bağlı sayılar 30'a güncellenmiştir.
 
-Bilinen kusur: Görsel denetimde mevcut dört modelin PNG'sinde (Kare, Büyük Kare, Panto, Yuvarlak Kemik) çerçevenin
-üst kenarının 1200×460 görselin üst sınırında birkaç piksel kırpıldığı görülmüştür. Mevcut modeller değiştirilmeyeceği
-için düzeltilmemiştir. Yeni 18 modelin hiçbirinde kırpılma yoktur (piksel denetimiyle doğrulanmıştır).
+**Kırpılma düzeltmesi (teslim öncesi):** Görsel denetimde dört modelin (Kare, Büyük Kare, Panto, Yuvarlak Kemik) üst
+kenarının 1200×460 tuvalin sınırında kırpıldığı görülmüştü. Cam ve çerçeve geometrisi değiştirilmeden bütün görsellerin
+tuvali üstten 30 px genişletilmiş (1200×490), göz noktaları da aynı miktarda kaydırılmıştır (y = 200 → 230). Böylece
+gözlüğün yüzdeki yeri ve ölçeği değişmemiştir. Üretim betiği, çerçeve görselin herhangi bir kenarına değerse artık hata
+verir; 30 modelin PNG boyutu, göz noktaları ve üst/alt kenar saydamlığı testle denetlenir.
+
+Genişleyen tuval, gümüş Aviator'da üst köprünün camların üstünde, çerçeveden kopuk çizildiğini de ortaya çıkarmıştır.
+Köprü yüksekliği Aviator Altın'daki değere (`topBridge = 0,17`) getirilmiştir; 2D ve 3D aynı tanımı kullandığından ikisi
+birlikte düzelmiştir. Cam ve çerçeve ölçüleri aynıdır.
 
 Gerçek kamerayla denetlenmesi gerekenler: yeni modellerin göz hizasına oturması, çerçevesiz ve yarım çerçeveli
 modellerde cam kenarının ve şeffaf asetatın kamera görüntüsü üzerinde seçilebilirliği, clubmaster kaşının ve

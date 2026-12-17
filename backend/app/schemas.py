@@ -264,16 +264,16 @@ class Point(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     x: float = Field(ge=0, le=1200)
-    y: float = Field(ge=0, le=460)
+    y: float = Field(ge=0, le=490)
 
 
 class Anchors(BaseModel):
-    """2D PNG'deki göz bebeği noktaları. Tüm görseller 1200×460 ve (330,200)/(870,200) sözleşmesine uyar."""
+    """2D PNG'deki göz bebeği noktaları. Tüm görseller 1200×490 ve (330,230)/(870,230) sözleşmesine uyar."""
 
     model_config = ConfigDict(extra="forbid")
 
-    right: Point = Point(x=330, y=200)
-    left: Point = Point(x=870, y=200)
+    right: Point = Point(x=330, y=230)
+    left: Point = Point(x=870, y=230)
 
 
 class GlassesFields(BaseModel):

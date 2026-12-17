@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { Resvg } from '@resvg/resvg-js';
 import { Box3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { CANONICAL, SHAPES } from '../src/core/faceShape.js';
@@ -87,7 +88,15 @@ describe('recommendFrames — öneri puanı', () => {
 describe('çerçeve modelleri (2D + 3D)', () => {
   it.each(FRAME_STYLES.map((s) => [s.id, s]))('%s: PNG var, katalogda 2D ve 3D modları açık', (id) => {
     expect(existsSync(`public/glasses/${id}.png`)).toBe(true);
-    expect(GLASSES.find((g) => g.id === id).modes).toEqual(['2d', '3d']);
+    const model = GLASSES.find((g) => g.id === id);
+    expect(model.modes).toEqual(['2d', '3d']);
+    // PNG boyutu ve göz noktaları sözleşmesi; çerçeve görselin hiçbir kenarında kesilmez
+    const header = readFileSync(`public/glasses/${id}.png`);
+    expect([header.readUInt32BE(16), header.readUInt32BE(20)]).toEqual([1200, 490]);
+    expect(model.anchors).toEqual({ right: { x: 330, y: 230 }, left: { x: 870, y: 230 } });
+    const { width, height, pixels } = new Resvg(readFileSync(`assets/glasses/${id}.svg`)).render();
+    const row = (y) => pixels.subarray(y * width * 4, (y + 1) * width * 4).some((v, i) => i % 4 === 3 && v > 0);
+    expect([row(0), row(height - 1)]).toEqual([false, false]);
   });
 
   it.each(FRAME_STYLES.map((s) => [s.id, s]))('%s: cam hattı tanımlı yükseklikte ve saat yönü tersine', (id, style) => {
